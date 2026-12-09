@@ -18,7 +18,8 @@ cp index.html ~/sr-noXX/reel/index.html      # 브랜드 색 토큰·.lab/.foot/
 1. 콘셉트 후보 3개 → 1개 고르기(첫 1초 장면, 장면 구성, 한글을 쓰는 방식). `concept.md`에 기록. NO.28은 "공항 출발 안내판(스플릿 플랩)".
 2. 브랜드 고정값은 바꾸지 않는다: 그리드 모드 팔레트(다크/라이트), Pretendard, 반말 평서체, 13~15초, 4장면(훅 → 구조 → 증거 → 한 장 요약+한 줄+펀치라인),
    상단 라벨 "NOT A ROBOT —— NO. XX · 카테고리", 하단 "Video · 회사 / Source · 매체" + "0N / 04", 단색 배경(도트 금지), 금지 문구(스타일 가이드 3장).
-3. 음악: **매일 다른 로파이(12/3 사용자 요청)** — `music_lofi_daily.py --no <NO> --dur <길이> --pings <장면 경계들> --sf gu/GeneralUser-GS.sf2 --out audio/music/music.wav`. 프리셋 7개(로즈·나일론 기타·칼림바·재즈 피아노·비브라폰·테이프 신스·뮤직박스, 78~90BPM, 키·진행·드럼·질감이 다름)가 NO % 7로 돈다. 리뷰 메시지에 그날 프리셋 이름을 적는다. (이전 고정곡: 로파이 칠합 오리지널(`music_lofi.py`, GeneralUser GS + tinysoundfont, 86BPM, 코드 안 음만, 리버브 꼬리 + 1.5초 페이드). 장면 경계를 마디/전환 핑에 맞춘다.
+3. 음악: **12/8부터 재즈힙합(사용자: "Nujabes dj shota 느낌으로 배경음악은 앞으로 깔아줘")** — `music_jazzhop.py --no <NO> --dur <길이> --pings <장면 경계들> --sf gu/GeneralUser-GS.sf2 --out audio/music/music.wav`. 변형 5개가 NO % 5로 돈다. 리뷰 메시지에 변형 이름을 적는다. 아래 로파이 규칙은 이전 기록.
+   (이전) **매일 다른 로파이(12/3 사용자 요청)** — `music_lofi_daily.py --no <NO> --dur <길이> --pings <장면 경계들> --sf gu/GeneralUser-GS.sf2 --out audio/music/music.wav`. 프리셋 7개(로즈·나일론 기타·칼림바·재즈 피아노·비브라폰·테이프 신스·뮤직박스, 78~90BPM, 키·진행·드럼·질감이 다름)가 NO % 7로 돈다. 리뷰 메시지에 그날 프리셋 이름을 적는다. (이전 고정곡: 로파이 칠합 오리지널(`music_lofi.py`, GeneralUser GS + tinysoundfont, 86BPM, 코드 안 음만, 리버브 꼬리 + 1.5초 페이드). 장면 경계를 마디/전환 핑에 맞춘다.
 4. `script.json`(lines: [], scenes, sfx, music) → `music_tools.py analyze` → `timeline.py --music-analysis`.
 5. 사용자 녹화본은 크롭(UI·자막·워터마크·실존 인물 제외) 후 30fps JPG 시퀀스로 `assets/img/cN/` 에 두고, 장면에서 `REEL.img`로 전부 미리 불러 canvas `drawImage`로 그린다(img.src 교체는 캡처가 늦어 쓰지 않는다).
 6. `scenes.js` 작성(참고: `scenes_NO28.js` — flaps() 스플릿 플랩, edge() 푸시 전환, 펀치 인, 캔버스 궤도 그림). 시각은 `cue('scene.sNN')`.
