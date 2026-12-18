@@ -1,6 +1,6 @@
 # EP.01 "가끔요" — pinned Gugu reel (Substack invite), work in progress
 
-Status (2026-12-18): v3 in progress, NOT approved, NOT posted.
+Status (2026-12-18): v3 rendered and sent for review (Gugu tucked in duvet, sunk into pillow). NOT approved, NOT posted.
 Source of truth for decisions: project doc `claude/notarobotsf-log-EP01.md`.
 
 ## Rebuild from scratch
