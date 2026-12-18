@@ -22,16 +22,17 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#FFF6E5;word-bre
   <div class="a jua" style="left:72px;top:96px;font-size:40px;color:#1F1B16">not a robot</div>
   <div class="a jua" style="right:72px;top:90px;height:60px;padding:0 24px;border-radius:30px;background:#1F1B16;color:#fff;font-size:34px;line-height:62px">EP.01</div>
 
-  <div id="d1" class="a jua" style="left:0;right:0;top:270px;text-align:center;font-size:84px;line-height:1.28;color:#1F1B16">매일 로봇 뉴스를<br><span class="hl">꼭꼭 씹어</span> 먹다 보면</div>
-  <div id="d2" class="a jua" style="left:0;right:0;top:270px;text-align:center;font-size:84px;line-height:1.28;color:#1F1B16;opacity:0">세상이 어디로 가는지<br><span class="hl">체할 것 같을</span> 때가 있어요</div>
+  <div id="d1" class="a jua" style="z-index:10;left:0;right:0;top:270px;text-align:center;font-size:84px;line-height:1.28;color:#1F1B16">매일 로봇 뉴스를<br><span class="hl">꼭꼭 씹어</span> 먹다 보면</div>
+  <div id="d2" class="a jua" style="z-index:10;left:0;right:0;top:270px;text-align:center;font-size:84px;line-height:1.28;color:#1F1B16;opacity:0">세상이 어디로 가는지<br><span class="hl">체할 것 같을</span> 때가 있어요</div>
 
-  <div id="cards"></div>
 
   <div id="gStand" class="a" style="left:330px;top:820px;width:420px;height:504px;transform-origin:50% 100%"></div>
   <div id="burp" class="a" style="left:700px;top:760px;transform-origin:0% 100%;opacity:0">
     <div class="cloud jua" style="font-family:Jua;font-size:72px;padding:14px 34px">꺼억</div></div>
 
-  <div id="ddd" class="a jua" style="left:0;right:0;top:1430px;text-align:center;font-size:70px;color:#1F1B16;opacity:0">비슷한 소식이 <span style="color:#FF8A3D">또</span>, <span style="color:#FF8A3D">또</span>, <span style="color:#FF8A3D">또</span>.</div>
+  <div id="rain" class="a" style="inset:0;z-index:5"></div>
+  <div id="badge" class="a jua" style="left:690px;top:770px;z-index:6;min-width:120px;height:92px;padding:0 22px;border-radius:46px;background:#E5484D;border:5px solid #1F1B16;color:#fff;font-size:56px;line-height:84px;text-align:center;opacity:0">1</div>
+  <div id="ddd" class="a jua" style="left:0;right:0;top:1560px;z-index:10;text-align:center;font-size:70px;color:#1F1B16;opacity:0"><span style="display:inline-block;background:#FFF6E5;border:5px solid #1F1B16;border-radius:48px;padding:10px 40px;box-shadow:7px 7px 0 #1F1B16">비슷한 소식이 <span style="color:#FF8A3D">또</span>, <span style="color:#FF8A3D">또</span>, <span style="color:#FF8A3D">또</span>.</span></div>
 
   <div id="load" class="a" style="left:190px;top:1440px;width:700px;opacity:0">
     <div class="jua" style="font-size:52px;color:#1F1B16;display:flex;justify-content:space-between"><span>소화 중…</span><span id="pct">0%</span></div>
@@ -71,10 +72,6 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#FFF6E5;word-bre
   </svg>
   <div class="a" style="left:-500px;right:-500px;top:-1500px;bottom:-300px;background:radial-gradient(ellipse 620px 680px at 1040px 2580px,rgba(5,6,18,0) 0%,rgba(5,6,18,0) 38%,rgba(5,6,18,.45) 80%,rgba(5,6,18,.58) 100%)"></div>
   <div id="gSit" class="a" style="left:340px;top:900px;width:400px;height:480px;transform-origin:50% 100%"></div>
-  <svg class="a" style="left:272px;top:1000px" width="536" height="300" viewBox="0 0 536 300">
-    <path d="M20 300 C0 220 10 120 60 70 C90 40 120 60 112 110 C106 160 104 230 110 300 Z" fill="#FFF4E2" stroke="#1F1B16" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M516 300 C536 220 526 120 476 70 C446 40 416 60 424 110 C430 160 432 230 426 300 Z" fill="#FFF4E2" stroke="#1F1B16" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M40 140 Q62 130 74 150" stroke="#E6D1B4" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M496 140 Q474 130 462 150" stroke="#E6D1B4" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
   <div id="glow" class="a" style="left:300px;top:920px;width:480px;height:420px;border-radius:50%;background:radial-gradient(ellipse at 50% 90%,rgba(175,210,255,.55) 0%,rgba(175,210,255,.2) 45%,rgba(175,210,255,0) 72%);mix-blend-mode:screen"></div>
   <!-- duvet over gugu -->
   <svg class="a" style="left:-20px;top:1250px" width="1120" height="560" viewBox="0 0 1120 560">
@@ -83,8 +80,6 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#FFF6E5;word-bre
     <g fill="#FFE2D2"><circle cx="262" cy="180" r="10"/><circle cx="560" cy="330" r="10"/><circle cx="860" cy="180" r="10"/><circle cx="262" cy="500" r="10"/><circle cx="860" cy="500" r="10"/></g>
   </svg>
   <!-- wings typing + small laptop on duvet -->
-  <div id="wl" class="a" style="left:372px;top:1278px;width:52px;height:74px;border-radius:50%;background:#CFCFCF;border:5px solid #1F1B16;transform:rotate(-60deg)"></div>
-  <div id="wr" class="a" style="left:656px;top:1278px;width:52px;height:74px;border-radius:50%;background:#CFCFCF;border:5px solid #1F1B16;transform:rotate(60deg)"></div>
   <div class="a" style="left:420px;top:1262px;width:240px;height:128px;border-radius:18px 18px 6px 6px;background:linear-gradient(#D7DCE6,#AEB5C4);border:6px solid #1F1B16">
     <div class="a" style="left:92px;top:30px;width:50px;height:50px;border-radius:50%;background:#FF8A3D;border:4px solid #1F1B16;font-family:Jua;font-size:21px;line-height:43px;text-align:center;color:#fff;transform:rotate(-12deg)">꽥</div></div>
   <div class="a" style="left:398px;top:1382px;width:284px;height:20px;border-radius:0 0 14px 14px;background:#9AA2B2;border:6px solid #1F1B16"></div>
@@ -124,7 +119,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#FFF6E5;word-bre
     </div>
     <div class="jua" style="margin-top:22px;text-align:center;font-size:50px;color:#1F1B16">프로필 링크에 있어요 ☝️</div>
   </div>
-  <div id="kwak" class="a" style="left:830px;top:860px;opacity:0;transform-origin:0% 100%"><div class="cloud" style="font-family:Jua;font-size:60px">짠!</div></div>
+  <div id="kwak" class="a" style="left:840px;top:1020px;opacity:0;transform-origin:0% 100%"><div class="cloud" style="font-family:Jua;font-size:60px">짠!</div></div>
 </div>
 
 <div id="fade" class="a" style="inset:0;background:#1A1D3A;opacity:0;pointer-events:none"></div>
@@ -177,8 +172,11 @@ const MILK=`<svg width="140" height="250" viewBox="0 0 140 250" style="overflow:
 
 const $=id=>document.getElementById(id);
 $("milk").innerHTML=MILK;
-const CARDS=[["휴머노이드 공개!","#D9771F",-1],["또 휴머노이드!","#D9771F",1],["투자 1.5조 원","#138A43",-1],["로보택시 확장","#0E8FAD",1],["또 로보택시","#0E8FAD",-1],["새 로봇 두뇌","#7C5CE0",1],["또 새 두뇌","#7C5CE0",-1]];
-$("cards").innerHTML=CARDS.map((c,i)=>`<div id="k${i}" class="a card" style="opacity:0;transform-origin:50% 50%"><span class="tag" style="background:${c[1]}">NEWS</span>${c[0]}</div>`).join("");
+const HEAD=["휴머노이드 공개!","또 휴머노이드!","투자 1.5조 원","로보택시 확장","또 로보택시","새 로봇 두뇌","또 새 두뇌","드론 배송 시작","공장 투입 98%","데모 영상 공개","CES 예고","또 데모","IPO 임박?","속보","빨래 개는 로봇","또 빨래 로봇","뇌 칩 임상","로봇개 수출 통제","신기록 경신","또 투자","새 휴머노이드","또 공개","로봇 팔 데모","또 로봇 두뇌","배송 로봇 확대","또 속보","휴머노이드 가격","또또 휴머노이드","AI 두뇌 2.0","또 신기록","드론 또 확장","또 로보택시"];
+const TC=["#D9771F","#138A43","#0E8FAD","#7C5CE0","#E5484D"];
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+const RAIN=HEAD.map((h,i)=>{const fs=30+Math.round(rnd()*14);return {h,c:TC[i%5],fs,x:30+rnd()*620,rot:(rnd()-.5)*40,a:3.35+i*0.115+rnd()*.05,land:1680-(i/HEAD.length)*560-rnd()*70,drift:(rnd()-.5)*80,out:rnd()*.25};});
+$("rain").innerHTML=RAIN.map((r,i)=>`<div id="r${i}" class="a card" style="font-size:${r.fs}px;padding:12px 22px;opacity:0"><span class="tag" style="background:${r.c};font-size:${Math.round(r.fs*.6)}px">NEWS</span>${r.h}</div>`).join("");
 // real published titles + upcoming teasers
 const PUB=[["Slip, Hang, Move, Fly","딸 손의 굳은살이 알려준 용기"],["One Day or Four","열, 비, 그리고 워킹맘의 계산"],["Show Me the Apple","테이블을 옮겨 봐야 진짜가 보인다"]];
 const NEXT=[["Not Yet, Not Never","아직은 아닌데, 절대도 아닌"],["Please Don't Make It Cute","로봇, 귀여우면 다 괜찮을까?"],["The Robot Didn't Look at Me","눈을 안 맞추는 로봇이 더 편한 이유"]];
@@ -215,16 +213,13 @@ window.setT=function(t){
   const typing=(t<T1)||(t>=T3&&t<T4);
   let e = typing ? "screen" : (t>=T4+.6 ? "happy" : "default");
   if(typing && ((t>1.95&&t<2.1)||(t>13.9&&t<14.05)||(t>16.9&&t<17.05))) e="closed";
-  setG("gSit",{eye:e,beak:"normal",wingL:"down",wingR:t>=T4+.4?"up":"down",fill:"#fff"});
+  setG("gSit",{eye:e,beak:"normal",wingL:"none",wingR:"none",fill:"#fff"});
   $("gSit").style.transform=`translateY(${Math.sin(t*2.2)*3}px) scale(1.02,${0.97+0.01*Math.sin(t*2.2)})`;
   const ty=typing?1:0;
-  $("wl").style.transform=`rotate(-60deg) translateY(${ty*(Math.sin(t*22)>0?-8:0)}px)`;
-  $("wr").style.transform=`rotate(60deg) translateY(${ty*(Math.sin(t*22+1.6)>0?-8:0)}px)`;
-  $("wl").style.opacity=$("wr").style.opacity=typing?1:1-lin(t,T4,T4+.3);
   $("glow").style.opacity=.85+.15*Math.sin(t*3.1);
   const tk=$("ttak"); tk.style.opacity= typing ? (Math.sin(t*4)>.2?1:0)*(t<T1? lin(t,.8,1.0):1) : 0; tk.style.transform=`rotate(-6deg) translateY(${-((t*40)%20)}px)`;
   const up=t>=T4?eo(lin(t,T4+.4,T4+.9)):0;
-  $("milk").style.transform=`translate(${-20*up}px,${-330*up}px) rotate(${-12*up}deg)`;
+  $("milk").style.transform=`translate(${-30*up}px,${-150*up+Math.sin(t*9)*6*up}px) rotate(${(-10+Math.sin(t*9)*6)*up}deg)`;
   ["st1","st2","st3","st4"].forEach((s,i)=>document.getElementById(s).style.opacity=.45+.55*Math.abs(Math.sin(t*1.6+i*1.3)));
   // S4: published
   $("n1").style.opacity= t>=T3&&t<T35 ? Math.min(lin(t,T3+.35,T3+.7),1-lin(t,T35-.25,T35)) : 0;
@@ -247,21 +242,23 @@ window.setT=function(t){
   $("d2").style.opacity= dOn ? lin(t,T2,T2+.3) : 0;
   $("d2").style.transform=`translateY(${(1-eo(lin(t,T2,T2+.45)))*30}px)`;
   let sEye="big", sBeak="open", sweat=false, wl="down", wr="down", belly=false;
-  if(t>=6.3) sEye="spiral";
+  if(t>=6.0) sEye="spiral";
   if(t>=T2){ sEye=(t>8.55&&t<9.2)?"squeeze":"default"; sBeak=(t>8.55&&t<9.2)?"open":"flat"; sweat=true; wl="belly"; wr="belly"; belly=true;}
   setG("gStand",{eye:sEye,beak:sBeak,sweat,wingL:wl,wingR:wr,belly});
   const bloat= t>=T2 ? 1+.22*eo(lin(t,T2,T2+.8)) : 1+.02*Math.max(0,Math.floor((t-T1)/0.55));
   const shake=(t>8.55&&t<9.2)?Math.sin(t*90)*6:0;
-  const sp=t>=6.3&&t<T2?Math.sin(t*5)*4:0;
+  const sp=t>=6.0&&t<T2?Math.sin(t*5)*4:(dOn&&t<T2?Math.sin(t*30)*1.5:0);
   $("gStand").style.transform=`translateX(${shake}px) rotate(${sp}deg) scale(${bloat},${1+(bloat-1)*.35})`;
-  if(t>=6.3&&t<T2){[66,134].forEach(x=>{const e=document.getElementById("sp"+x); if(e) e.setAttribute("transform",`rotate(${t*400*(x<100?1:-1)})`);});}
-  CARDS.forEach((c,i)=>{const e=$("k"+i);const a=T1+.5+i*.5,b=a+.62;
-    if(t<a||t>b||!dOn){e.style.opacity=0;return;}
-    const p=lin(t,a,b), pe=eio(p);
-    const sx=c[2]<0?-80:1080-460, sy=560+(i%3)*70, tx=340, ty=1080;
-    e.style.left=(sx+(tx-sx)*pe)+"px"; e.style.top=(sy+(ty-sy)*pe-Math.sin(p*Math.PI)*120)+"px";
-    e.style.opacity=p<.08?p/.08:p>.85?(1-p)/.15:1;
-    e.style.transform=`scale(${1-.85*Math.pow(p,2.2)}) rotate(${c[2]*(12-30*p)}deg)`;});
+  if(t>=6.0&&t<T2){[66,134].forEach(x=>{const e=document.getElementById("sp"+x); if(e) e.setAttribute("transform",`rotate(${t*400*(x<100?1:-1)})`);});}
+  RAIN.forEach((r,i)=>{const e=$("r"+i);
+    if(!dOn||t<r.a){e.style.opacity=0;return;}
+    const fall=.5, p=lin(t,r.a,r.a+fall);
+    let y=-200+(r.land+200)*p*p, x=r.x+r.drift*p, rot=r.rot*p;
+    if(p>=1){const k=t-(r.a+fall); y=r.land-Math.abs(Math.sin(k*16))*22*Math.exp(-k*9);}
+    if(t>=T2){const k=Math.max(0,t-T2-r.out); y+=k*k*5200; rot+=k*120*(r.rot>0?1:-1);}
+    e.style.opacity=1; e.style.left=x+"px"; e.style.top=y+"px"; e.style.transform=`rotate(${rot}deg)`;});
+  const bd=$("badge"); const n=Math.max(1,Math.round(99*eo(lin(t,T1+.3,7.0))));
+  if(dOn&&t<T2){pop(bd,t,T1+.3,.4,`rotate(${8+Math.sin(t*14)*4}deg)`); bd.textContent=n>=99?"+99":String(n);} else bd.style.opacity=0;
   $("ddd").style.opacity= t>=5.6&&t<T2 ? Math.min(lin(t,5.6,5.9),1-lin(t,T2-.25,T2)) : 0;
   $("ddd").style.transform=`scale(${.7+.3*spring(lin(t,5.6,6.1))})`;
   const bp=$("burp"); if(t>=T2&&t<T3){pop(bp,t,8.55,.45,`rotate(${-6+Math.sin(t*20)*2}deg)`); bp.style.opacity=Math.min(+bp.style.opacity,1-lin(t,10.0,10.3));} else bp.style.opacity=0;
