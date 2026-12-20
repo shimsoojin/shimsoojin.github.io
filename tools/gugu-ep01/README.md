@@ -1,6 +1,6 @@
 # EP.01 "가끔요" — pinned Gugu reel (Substack invite), work in progress
 
-Status (2026-12-18): v4 sent for review (no ear-like wings; news downpour buries Gugu, +99 badge). NOT approved, NOT posted.
+Status (2026-12-19): v5 sent for review (sticker title, 3/4 laptop + typing wing, tangerine wing, 꾸르륵). NOT approved, NOT posted.
 Source of truth for decisions: project doc `claude/notarobotsf-log-EP01.md`.
 
 ## Rebuild from scratch
