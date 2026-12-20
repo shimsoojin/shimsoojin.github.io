@@ -1,6 +1,6 @@
 # EP.01 "가끔요" — pinned Gugu reel (Substack invite), work in progress
 
-Status (2026-12-19): v5 sent for review (sticker title, 3/4 laptop + typing wing, tangerine wing, 꾸르륵). NOT approved, NOT posted.
+Status (2026-12-19): v6 sent for review (front-facing laptop restored per Soojin, wings kept: left wing typing behind lid, right wing holding tangerine). NOT approved, NOT posted.
 Source of truth for decisions: project doc `claude/notarobotsf-log-EP01.md`.
 
 ## Rebuild from scratch
