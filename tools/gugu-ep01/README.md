@@ -1,6 +1,6 @@
 # EP.01 "가끔요" — pinned Gugu reel (Substack invite), work in progress
 
-Status (2026-12-19): v6 sent for review (front-facing laptop restored per Soojin, wings kept: left wing typing behind lid, right wing holding tangerine). NOT approved, NOT posted.
+Status (2026-12-19): v7 sent for review (stamped 또또또, 항복 flag, baby Gugus scene, 구구.exe 응답 없음, moon face, ending wink). NOT approved, NOT posted.
 Source of truth for decisions: project doc `claude/notarobotsf-log-EP01.md`.
 
 ## Rebuild from scratch
@@ -21,8 +21,8 @@ render.py reads the font-preload string from snap.py; paths are absolute to /hom
 
 ## Timeline (reel.html setT)
 - 0–3.2 cover: night room, Gugu tucked in duvet, sunk into big pillow, typing on small laptop (screen light on face), chocolate milk + tangerines on duvet, bedside lamp, window with moon. Title "가끔요" (yellow marker), sub "뉴스 말고, 구구가 가끔 쓰는 글".
-- 3.2–7.6 day (cream): 32 news cards rain down and pile up over Gugu, +99 badge, spiral eyes, "비슷한 소식이 또, 또, 또."
-- 7.6–11.2: bloated Gugu "꺼억", "소화 중… 12%에서 멈춤".
-- 11.2–15.0 night: "그럴 땐 아주 랜덤하게, 마음의 소리를 써요" + 3 real published Substack titles.
+- 3.2–7.6 day (cream): Gugu chomps news (냠냠냠), 32 news cards rain down and bury Gugu, +99 badge, heading swaps to big stamped "비슷한 소식이 또, 또, 또.", white 항복 flag pops out of the pile.
+- 7.6–11.2: "일하고, 육아하고, 살다 보면 체할 것 같을 때가 있어요": two baby Gugus (hair tuft) — one hops on mom's head "엄마! 엄마!", one tugs at her side "놀아줘~" — while her phone pings "띵동! 또 속보"; tired squeeze eyes; popup "구구.exe 응답 없음 🫠 [기다리기][초코우유 먹이기]".
+- 11.2–15.0 night: "그럴 땐 아주 랜덤한 주제로, 마음의 소리를 써요" + 3 real published Substack titles.
 - 15.0–18.3: "그리고 요즘, 쓰고 있는 글…" + 3 teaser titles (blinking cursor).
 - 18.3–22.8: "빠른 뉴스가 좀 지겨울 땐 여기서 천천히 얘기해요", milk cheers "짠!", Substack card + "프로필 링크에 있어요".
