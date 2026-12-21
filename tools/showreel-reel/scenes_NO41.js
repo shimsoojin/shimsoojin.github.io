@@ -44,131 +44,103 @@ function drawP(P, img, zoom = 1) { const sw = 720 / zoom, sh = sw * P.hh / P.w; 
 function drawFit(P, img, bg) { P.g.fillStyle = bg; P.g.fillRect(0, 0, P.w, P.hh); const hh = P.hh, w = hh * 0.75; P.g.drawImage(img, 0, 0, 720, 960, (P.w - w) / 2, 0, w, hh); }
 function label(el, x, y, t, on) { const d = h('div', 'a chip', el); css(d, { left: x + 'px', top: y + 'px', background: on ? V : 'rgba(255,255,255,.94)', color: on ? '#fff' : TX, boxShadow: '0 4px 12px rgba(0,0,0,.18)' }); d.textContent = t; return d; }
 
-/* ① 사람 영상 → 로봇: 손 인사 하나 배우기 (영상 위에는 아무것도 겹치지 않는다) */
+/* 공통: 위쪽 영상 띠(y 200~760) — 왼쪽 사람(자르지 않음), 오른쪽 G1 렌더, 아래로 배경색에 녹아듦 (NO.40 띠 방식) */
+function duo(el, top, hh) {
+  const c = h('canvas', 'a', el); c.width = 2160; c.height = hh * 2; css(c, { left: 0, top: top + 'px', width: '1080px', height: hh + 'px' });
+  const sc = h('div', 'a', el); css(sc, { left: 0, right: 0, top: top + 'px', height: hh + 'px', background: `linear-gradient(${BG} 0%, rgba(244,243,240,0) 10%, rgba(244,243,240,0) 78%, ${BG} 100%)` });
+  return c.getContext('2d');
+}
+function drawDuo(g, hum, rob, hh) {
+  const H2 = hh * 2;
+  g.fillStyle = '#DFDED9'; g.fillRect(0, 0, 1078, H2);
+  const w = H2 * 0.75; g.drawImage(hum, 0, 0, 720, 960, (1078 - w) / 2, 0, w, H2);
+  g.fillStyle = BG; g.fillRect(1078, 0, 4, H2);
+  g.drawImage(rob, 0, (1120 - H2 / 1.0 * 1080 / 1080) / 2 > 0 ? 0 : 0, 1080, 1120, 1082, 0, 1078, H2);
+}
+
+/* ① 풀블리드: 왼쪽 사람 | 오른쪽 Unitree G1 + 로봇 속마음 + 두 줄 제목 (NO.40 타이틀 방식) */
 REEL.scene({ id: 's1', start: 0, end: B[1] - 0.5 / 30,
   setup(el) {
-    const bg = h('div', 'full', el); css(bg, { background: DK });
-    this.hf = seq('hw', 173); this.rf = seq('g1_loop', 144);
-    this.L = panel(el, 48, 212, 474, 632, 34); this.R = panel(el, 558, 212, 474, 632, 34, `5px solid ${V}`);
-    this.lL = h('div', 'a', el); css(this.lL, { left: '48px', width: '474px', top: '866px', fontSize: '27px', fontWeight: 750, color: 'rgba(255,255,255,.88)' }); this.lL.innerHTML = `🎥 사람 영상<br><span style="font-size:21px;font-weight:600;color:rgba(255,255,255,.55)">Google 샘플 클립(AI 합성 인물)</span>`;
-    this.wrap = h('div', 'a', el); css(this.wrap, { left: '558px', top: '866px', transformOrigin: '30% 0%' });
-    const b = h('div', 'bb', this.wrap); css(b, { position: 'relative', width: 'max-content', fontSize: '34px', padding: '18px 26px 20px' }); b.innerHTML = `<span class="tag">🤖 로봇 속마음 · 예시</span><br>이렇게…? 따라 해볼게 👋`;
-    this.chip = h('div', 'a chip', el); css(this.chip, { left: M + 'px', top: '1050px', background: 'rgba(255,231,106,.14)', color: Y, border: `2px solid rgba(255,231,106,.5)`, fontSize: '27px' });
-    this.chip.innerHTML = `손으로 짜면 몇 시간~몇 주 → 영상 하나로 10~30분`;
-    this.kick = h('div', 'a', el); css(this.kick, { left: M + 'px', top: '1126px', fontSize: '30px', fontWeight: 700, color: 'rgba(255,255,255,.9)' });
+    this.hf = seq('hw', 173); this.rf = seq('g1_tall', 144);
+    const bg = h('div', 'full', el); css(bg, { background: '#000' });
+    this.cv = h('canvas', 'full', el); this.cv.width = 1080; this.cv.height = 1920; this.g = this.cv.getContext('2d');
+    const g1 = h('div', 'full', el); css(g1, { background: 'linear-gradient(rgba(0,0,0,.72) 0%, rgba(0,0,0,.35) 7%, rgba(0,0,0,0) 14%, rgba(0,0,0,0) 44%, rgba(0,0,0,.55) 54%, rgba(0,0,0,.9) 62%, #000 72%)' });
+    this.lab = h('div', 'a', el); css(this.lab, { left: M + 'px', right: M + 'px', top: '1062px', display: 'flex', justifyContent: 'space-between', fontSize: '22px', fontWeight: 650, color: 'rgba(255,255,255,.62)' });
+    this.lab.innerHTML = `<span>🎥 사람 영상 · 구글 샘플(AI 합성 인물)</span><span>🤖 Unitree G1 · MuJoCo</span>`;
+    this.wrap = h('div', 'a', el); css(this.wrap, { left: '600px', top: '196px', transformOrigin: '15% 100%' });
+    const b = h('div', 'bb', this.wrap); css(b, { position: 'relative', width: 'max-content', fontSize: '34px', padding: '18px 26px 20px' }); b.innerHTML = `<span class="tag">로봇 속마음 · 예시</span><br>이렇게…? 따라 해볼게 👋`;
+    const t = s('svg', { viewBox: '0 0 70 56', width: 70, height: 56 }, this.wrap); t.setAttribute('class', 'a'); css(t, { left: '40px', top: '120px' }); s('path', { d: 'M8 0 L50 0 C 40 18, 22 38, 2 54 C 12 34, 14 16, 8 0 Z', fill: 'rgba(255,255,255,.97)' }, t);
+    this.kick = h('div', 'a', el); css(this.kick, { left: M + 'px', top: '1130px', fontSize: '30px', fontWeight: 700, color: 'rgba(255,255,255,.9)' });
     this.kick.innerHTML = `오늘의 로봇 NO.41 · <span style="color:#C9B8FF">Google HRI 플러그인</span>`;
-    this.t = h('div', 'a', el); css(this.t, { left: M + 'px', right: '40px', top: '1176px', fontSize: '84px', fontWeight: 840, lineHeight: 1.16, letterSpacing: '-0.045em', color: '#fff' });
+    this.t = h('div', 'a', el); css(this.t, { left: M + 'px', right: '40px', top: '1186px', fontSize: '84px', fontWeight: 840, lineHeight: 1.16, letterSpacing: '-0.045em', color: '#fff' });
     this.t.innerHTML = `사람 영상 하나 보고<br><span class="y" style="color:${Y};display:inline-block">손 인사</span> 배운 로봇`;
     chrome(el, 1, 'Video · Google DeepMind 샘플 클립 · 로봇: MuJoCo로 렌더한 Unitree G1', true);
   },
   render(lt) {
-    drawP(this.L, this.hf[(Math.floor(lt * 24) + 40) % 173], 1.0); drawP(this.R, this.rf[Math.floor(lt * 30) % 144], 1.0);
-    css(this.R.wrap, { transform: `translateY(${(1 - prog(lt, 0.0, 0.5, ease.snap)) * 40}px)` });
-    pop(this.wrap, lt, 0.8); rise(this.lL, lt, 0.4, 10);
-    rise(this.chip, lt, 0.5, 12);
+    const g = this.g, z = lerp(1.0, 1.04, lt / 3.2);
+    g.fillStyle = '#DFDED9'; g.fillRect(0, 0, 538, 1920);
+    const hh = 1040 * z, ww = hh * 0.75; g.save(); g.beginPath(); g.rect(0, 0, 538, 1920); g.clip();
+    g.drawImage(this.hf[(Math.floor(lt * 24) + 40) % 173], 0, 0, 720, 960, 322 - ww * 0.5, 110 - (hh - 1040) * 0.3, ww, hh); g.restore();
+    g.save(); g.beginPath(); g.rect(542, 0, 538, 1920); g.clip();
+    const rh = 1150 * 1.08 * z, rw = rh * 1080 / 2300; g.drawImage(this.rf[Math.floor(lt * 30) % 144], 811 - rw / 2, 20 - (rh - 1242) * 0.3, rw, rh); g.restore();
+    g.fillStyle = '#000'; g.fillRect(538, 0, 4, 1920);
+    pop(this.wrap, lt, 0.7); rise(this.lab, lt, 0.3, 8);
     const yb = 1 + 0.08 * Math.max(0, 1 - Math.abs(lt - 1.0) / 0.25); this.t.querySelector('.y').style.transform = `scale(${yb})`;
   } });
 
-/* ② HRI 플러그인이 뭐야? 넣는 것 → 플러그인 → 나오는 것 */
+/* ② HRI 플러그인이 뭐야? — 영상 띠 + 정의 + 흐름 3칸 */
 REEL.scene({ id: 's2', start: B[1] - 0.5 / 30, end: B[2] - 0.5 / 30,
   setup(el) {
-    this.hf = seq('hw', 173); this.rl = seq('g1_loop', 144); this.r0 = REEL.img('../assets/vid/g1_critic/0001.jpg');
-    this.hd = h('div', 'a H', el); css(this.hd, { left: M + 'px', right: M + 'px', top: '228px' }); this.hd.innerHTML = `<span style="color:${V}">HRI 플러그인</span>이 뭐야?`;
-    this.sb = h('div', 'a', el); css(this.sb, { left: M + 'px', right: M + 'px', top: '316px', fontSize: '28px', fontWeight: 650, color: SUB, lineHeight: 1.45 });
-    this.sb.innerHTML = `HRI = Human-Robot Interaction, 사람과 로봇의 소통.<br>구글 AI 코딩 도구 <b style="color:${TX}">Antigravity</b>에 새로 붙은 로봇 플러그인 4종 중 하나`;
-    this.chips = h('div', 'a', el); css(this.chips, { left: M + 'px', right: M + 'px', top: '420px', display: 'flex', gap: '10px' });
-    this.chips.innerHTML = ['계획·제어', '시뮬레이션', '하드웨어 설계', 'HRI'].map((t, i) => `<span class="chip" style="font-size:23px;padding:8px 16px;background:${i == 3 ? V : CARD};color:${i == 3 ? '#fff' : SUB};border:1px solid ${i == 3 ? V : LINE}">${t}</span>`).join('');
-    // ① 넣는 것
-    this.in_ = h('div', 'a', el); css(this.in_, { left: M + 'px', right: M + 'px', top: '506px', height: '252px', background: CARD, border: `1px solid ${LINE}`, borderRadius: '32px', boxShadow: '0 10px 30px rgba(20,10,50,.06)' });
-    const t1 = h('div', 'a', this.in_); css(t1, { left: '28px', top: '22px', fontSize: '22px', fontWeight: 850, color: SUB, letterSpacing: '.06em' }); t1.textContent = '넣는 것';
-    this.ih = panel(this.in_, 28, 60, 132, 176, 16, 'none', 'none'); this.ir = panel(this.in_, 172, 60, 132, 176, 16, 'none', 'none');
-    const cap1 = h('div', 'a', this.in_); css(cap1, { left: '328px', top: '64px', right: '24px' });
-    cap1.innerHTML = `<div style="font-size:24px;font-weight:700;color:${SUB}">사람 영상 + 내 로봇 모델 +</div>
-      <div style="margin-top:12px;display:inline-block;background:${VL};color:${V};border-radius:22px;padding:14px 20px;font-size:32px;font-weight:800">“이 사람처럼 손 흔들어 줘” 💬</div>`;
-    // arrow 1
-    this.a1 = h('div', 'a', el); css(this.a1, { left: '516px', top: '770px', fontSize: '44px', fontWeight: 900, color: V }); this.a1.textContent = '↓';
-    // ② 플러그인
-    this.pl = h('div', 'a', el); css(this.pl, { left: M + 'px', right: M + 'px', top: '832px', height: '150px', background: V, color: '#fff', borderRadius: '32px', padding: '24px 30px', boxShadow: '0 16px 40px rgba(124,92,224,.35)' });
-    this.pl.innerHTML = `<div style="font-size:36px;font-weight:850">HRI 플러그인 <span style="font-size:24px;font-weight:700;opacity:.8">· Gemini가 일함</span></div>
-      <div style="margin-top:10px;font-size:27px;font-weight:650;opacity:.92">동작 체크리스트 → 관절 키프레임 → 시뮬레이션 → 스스로 채점</div>`;
-    this.a2 = h('div', 'a', el); css(this.a2, { left: '516px', top: '994px', fontSize: '44px', fontWeight: 900, color: V }); this.a2.textContent = '↓';
-    // ③ 나오는 것
-    this.out = h('div', 'a', el); css(this.out, { left: M + 'px', right: M + 'px', top: '1056px', height: '252px', background: CARD, border: `3px solid ${V}`, borderRadius: '32px', boxShadow: '0 10px 30px rgba(20,10,50,.06)' });
-    const t3 = h('div', 'a', this.out); css(t3, { left: '28px', top: '22px', fontSize: '22px', fontWeight: 850, color: V, letterSpacing: '.06em' }); t3.textContent = '나오는 것';
-    this.og = panel(this.out, 28, 60, 132, 176, 16, 'none', 'none');
-    const cap3 = h('div', 'a', this.out); css(cap3, { left: '184px', top: '64px', right: '24px' });
-    cap3.innerHTML = `<div style="font-size:34px;font-weight:820;line-height:1.3">로봇용 손 인사<br><span style="font-size:26px;font-weight:650;color:${SUB}">관절 움직임 파일 + 확인 영상<br>→ 실제 로봇에 옮겨 쓴다</span></div>`;
-    this.ft = h('div', 'a cap', el); css(this.ft, { left: M + 'px', right: M + 'px', top: '1330px', fontSize: '24px' }); this.ft.textContent = '누구나 무료 · Apache 2.0 · GitHub 공개 · 제스처 하나에 약 10~30분';
-    chrome(el, 2, 'Source · Google Developers Blog · GitHub');
+    this.hf = seq('hw', 173); this.rf = seq('g1_bl', 144); this.g = duo(el, 200, 560);
+    this.hd = h('div', 'a H', el); css(this.hd, { left: M + 'px', right: M + 'px', top: '790px' }); this.hd.innerHTML = `<span style="color:${V}">HRI 플러그인</span>이 뭐야?`;
+    this.sb = h('div', 'a', el); css(this.sb, { left: M + 'px', right: M + 'px', top: '884px', fontSize: '29px', fontWeight: 650, color: SUB, lineHeight: 1.45 });
+    this.sb.innerHTML = `HRI = Human-Robot Interaction, 사람과 로봇의 소통.<br>구글 AI 코딩 도구 <b style="color:${TX}">Antigravity</b>의 새 로봇 플러그인 4종 중 하나`;
+    const box = (x, w, html, on) => { const d = h('div', 'a', el); css(d, { left: x + 'px', width: w + 'px', top: '1010px', height: '196px', background: on ? V : CARD, color: on ? '#fff' : TX, border: on ? 'none' : `1px solid ${LINE}`, borderRadius: '28px', padding: '22px 20px', boxShadow: on ? '0 14px 34px rgba(124,92,224,.32)' : '0 8px 24px rgba(20,10,50,.06)' }); d.innerHTML = html; return d; };
+    this.b1 = box(72, 278, `<div style="font-size:21px;font-weight:850;color:${SUB};letter-spacing:.06em">넣는 것</div><div style="margin-top:10px;font-size:29px;font-weight:780;line-height:1.3">사람 영상<br>+ 내 로봇 모델<br>+ “따라 해 줘”</div>`, false);
+    this.b2 = box(401, 278, `<div style="font-size:21px;font-weight:850;opacity:.8;letter-spacing:.06em">HRI 플러그인</div><div style="margin-top:10px;font-size:29px;font-weight:780;line-height:1.3">Gemini가<br>몸짓을 짜고<br>스스로 채점</div>`, true);
+    this.b3 = box(730, 278, `<div style="font-size:21px;font-weight:850;color:${V};letter-spacing:.06em">나오는 것</div><div style="margin-top:10px;font-size:29px;font-weight:780;line-height:1.3">로봇용 몸짓<br>파일 + 확인 영상<br>→ 실제 로봇</div>`, false);
+    css(this.b3, { border: `3px solid ${V}` });
+    this.ar = [356, 685].map(x => { const d = h('div', 'a', el); css(d, { left: x + 'px', width: '40px', top: '1080px', textAlign: 'center', fontSize: '36px', fontWeight: 900, color: V }); d.textContent = '→'; return d; });
+    this.ft = h('div', 'a cap', el); css(this.ft, { left: M + 'px', right: M + 'px', top: '1236px', fontSize: '25px' }); this.ft.innerHTML = `Gemini: 동작 체크리스트 → 관절 키프레임 → 시뮬레이션 → 채점 반복<br>누구나 무료 · Apache 2.0 · GitHub 공개 · 제스처 하나에 약 10~30분`;
+    chrome(el, 2, 'Video · Google DeepMind 샘플 · MuJoCo(Unitree G1)');
   },
   render(lt) {
-    drawP(this.ih, this.hf[(Math.floor(lt * 24) + 40) % 173], 1.0);
-    this.ir.g.drawImage(this.r0, 180, 0, 360, 540, 0, 0, this.ir.w, this.ir.hh);
-    drawP(this.og, this.rl[Math.floor(lt * 30) % 144], 1.0);
-    rise(this.hd, lt, 0.0); rise(this.sb, lt, 0.15, 10); rise(this.chips, lt, 0.3, 10);
-    rise(this.in_, lt, 0.55); rise(this.a1, lt, 1.05, 12); rise(this.pl, lt, 1.25); rise(this.a2, lt, 1.75, 12); rise(this.out, lt, 1.95); rise(this.ft, lt, 2.5, 8);
-    const gl = 0.35 + 0.65 * Math.abs(Math.sin(lt * 3)); this.pl.style.boxShadow = `0 16px ${30 + 30 * gl}px rgba(124,92,224,${0.25 + 0.2 * gl})`;
+    drawDuo(this.g, this.hf[(Math.floor(lt * 24) + 40) % 173], this.rf[Math.floor(lt * 30) % 144], 560);
+    rise(this.hd, lt, 0.0); rise(this.sb, lt, 0.2, 10);
+    rise(this.b1, lt, 0.6); rise(this.ar[0], lt, 0.95, 8); rise(this.b2, lt, 1.1); rise(this.ar[1], lt, 1.45, 8); rise(this.b3, lt, 1.6); rise(this.ft, lt, 2.2, 8);
   } });
 
-/* ② HERO: Gemini 채점 화면 — 라운드 1(55점 상한) → 라운드 2(70, 통과) */
+/* ③ Gemini 채점: 한 번만 흔들면 55 → 사람처럼 여러 번 70 (NO.40 숫자 카드 방식) */
 REEL.scene({ id: 's3', start: B[2] - 0.5 / 30, end: B[3] - 0.5 / 30,
   setup(el) {
-    this.hf = seq('hw', 173); this.rf = seq('g1_critic', 135);
-    const win_ = h('div', 'a', el); this.win = win_;
-    css(win_, { left: '40px', right: '40px', top: '206px', height: '1150px', background: CARD, borderRadius: '40px', overflow: 'hidden', boxShadow: '0 30px 80px rgba(20,10,50,.16), 0 2px 0 rgba(255,255,255,.8) inset', border: `1px solid ${LINE}` });
-    const hd = h('div', 'a', win_); css(hd, { left: 0, right: 0, top: 0, height: '84px', background: '#16121F', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 34px', color: '#fff', fontSize: '28px', fontWeight: 750 });
-    hd.innerHTML = `<span>✦ Gemini 영상 채점기</span><span class="rd" style="background:rgba(255,255,255,.12);border-radius:999px;padding:6px 18px;font-size:24px">라운드 1 / 3</span>`;
-    this.rd = hd.querySelector('.rd');
-    const lt_ = (x, t) => { const d = h('div', 'a', win_); css(d, { left: x + 'px', top: '104px', fontSize: '26px', fontWeight: 800, color: SUB }); d.textContent = t; };
-    lt_(30, '🎥 사람 영상'); lt_(515, '🤖 Unitree G1 · 시뮬레이션');
-    this.L = panel(win_, 30, 148, 455, 340, 24, 'none', 'none');
-    this.R = panel(win_, 515, 148, 455, 340, 24, `4px solid ${V}`, 'none');
-    this.rlab = h('div', 'a chip', win_); css(this.rlab, { left: '515px', top: '504px', background: RED, color: '#fff', fontSize: '22px' });
-    // checklist
-    const cl = h('div', 'a', win_); css(cl, { left: '38px', width: '600px', top: '566px' });
-    cl.innerHTML = `<div style="font-size:24px;font-weight:800;color:${SUB};letter-spacing:.04em;margin-bottom:6px">체크리스트 · 사람 영상에서 자동 작성</div>`;
-    const items = ['오른팔을 머리 높이로', '손바닥은 앞으로', '사람처럼 여러 번 흔들기', '자세 4요소<br><span style="font-size:25px;color:' + SUB + ';font-weight:650">위팔 · 아래팔 · 손목 · 손 위치</span>'];
-    this.rows = items.map((t, i) => { const r = h('div', 'row', cl); r.innerHTML = `<span class="ic" style="background:${GR}">✓</span><span>${t}</span>`; return r; });
-    this.ic3 = this.rows[2].querySelector('.ic');
-    // score ring
-    const ring = h('div', 'a', win_); css(ring, { left: '668px', top: '590px', width: '300px', height: '300px' });
-    const sv = s('svg', { viewBox: '0 0 300 300', width: 300, height: 300 }, ring);
-    s('circle', { cx: 150, cy: 150, r: 120, fill: 'none', stroke: '#EEEAF8', 'stroke-width': 26 }, sv);
-    this.arc = s('circle', { cx: 150, cy: 150, r: 120, fill: 'none', stroke: RED, 'stroke-width': 26, 'stroke-linecap': 'round', transform: 'rotate(-90 150 150)', 'stroke-dasharray': 754, 'stroke-dashoffset': 754 }, sv);
-    s('line', { x1: 150 + 120 * Math.sin(0.7 * 2 * Math.PI) * 0.86, y1: 150 - 120 * Math.cos(0.7 * 2 * Math.PI) * 0.86, x2: 150 + 120 * Math.sin(0.7 * 2 * Math.PI) * 1.16, y2: 150 - 120 * Math.cos(0.7 * 2 * Math.PI) * 1.16, stroke: TX, 'stroke-width': 6, 'stroke-linecap': 'round' }, sv);
-    this.num = h('div', 'a', ring); css(this.num, { left: 0, right: 0, top: '92px', textAlign: 'center', fontSize: '92px', fontWeight: 850, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums' });
-    const lb = h('div', 'a', ring); css(lb, { left: 0, right: 0, top: '196px', textAlign: 'center', fontSize: '22px', fontWeight: 750, color: SUB }); lb.textContent = '/ 100 · 기준 ≈ 70';
-    // verdict chips
-    this.v1 = h('div', 'a', win_); css(this.v1, { left: '38px', right: '38px', top: '972px', background: RL, border: `2px solid ${RED}`, borderRadius: '26px', padding: '20px 26px', fontSize: '32px', fontWeight: 750, color: '#B4232A' });
-    this.v1.innerHTML = `✗ 로봇은 한 번만 흔듦 → <b>최대 55점</b>에서 막힘`;
-    this.v2 = h('div', 'a', win_); css(this.v2, { left: '38px', right: '38px', top: '972px', background: VL, border: `3px solid ${V}`, borderRadius: '26px', padding: '20px 26px', fontSize: '32px', fontWeight: 750, color: V });
-    this.v2.innerHTML = `✓ 통과 · 70점 = 모든 요소를 보여줬다<br><span style="font-size:26px;color:${SUB};font-weight:650">사람 영상을 자기 자신과 비교해도 약 70점</span>`;
-    this.stamp = h('div', 'a', win_); this.stamp.style.display = 'none'; css(this.stamp, { left: '700px', top: '760px', padding: '8px 26px', border: `6px solid ${V}`, color: V, borderRadius: '18px', fontSize: '46px', fontWeight: 900, transform: 'rotate(-10deg)', background: 'rgba(255,255,255,.9)' }); this.stamp.textContent = '통과';
-    this.ft = h('div', 'a cap', win_); css(this.ft, { left: '38px', right: '38px', top: '1100px', fontSize: '22px' }); this.ft.textContent = '예시 화면 · 로봇은 MuJoCo로 렌더한 Unitree G1 · 점수 규칙은 Google 공개 코드 그대로';
-    chrome(el, 3, 'Video · Google DeepMind 샘플 클립 · MuJoCo(Unitree G1)');
+    this.hf = seq('hw', 173); this.rf = seq('g1_bc', 135); this.g = duo(el, 200, 560);
+    this.st = h('div', 'a chip', el); css(this.st, { left: M + 'px', top: '772px', fontSize: '24px', color: '#fff' });
+    this.hd = h('div', 'a H', el); css(this.hd, { left: M + 'px', right: M + 'px', top: '846px' }); this.hd.innerHTML = `로봇 손 인사,<br>Gemini가 채점한다`;
+    this.row = h('div', 'a', el); css(this.row, { left: M + 'px', right: M + 'px', top: '1018px', display: 'flex', gap: '24px' });
+    this.row.innerHTML = `
+      <div class="c1" style="flex:1;background:${CARD};border:1px solid ${LINE};border-radius:36px;padding:30px 34px">
+        <div style="font-size:29px;font-weight:700;color:${SUB}">🖐 한 번만 흔들면</div>
+        <div style="display:flex;align-items:baseline;gap:10px;margin-top:8px"><span class="n1" style="font-size:118px;font-weight:850;color:#8E8E8A;line-height:1;font-variant-numeric:tabular-nums">0</span><span style="font-size:28px;font-weight:800;color:${RED}">최대</span></div></div>
+      <div class="c2" style="flex:1;background:${VL};border:3px solid ${V};border-radius:36px;padding:28px 32px">
+        <div style="font-size:29px;font-weight:700;color:${V}">👋 사람처럼 여러 번</div>
+        <div style="display:flex;align-items:baseline;gap:10px;margin-top:8px"><span class="n2" style="font-size:118px;font-weight:850;color:${V};line-height:1;font-variant-numeric:tabular-nums">0</span><span class="ok" style="font-size:28px;font-weight:850;color:${V}">통과</span></div></div>`;
+    this.c1 = this.row.querySelector('.c1'); this.c2 = this.row.querySelector('.c2'); this.n1 = this.row.querySelector('.n1'); this.n2 = this.row.querySelector('.n2'); this.ok = this.row.querySelector('.ok');
+    this.cc = h('div', 'a', el); css(this.cc, { left: M + 'px', right: M + 'px', top: '1262px', fontSize: '40px', fontWeight: 800, letterSpacing: '-0.03em' }); this.cc.innerHTML = `70점 = <span style="color:${V}">모든 요소를 보여줬다</span>`;
+    this.nt = h('div', 'a cap', el); css(this.nt, { left: M + 'px', right: M + 'px', top: '1330px', fontSize: '24px' }); this.nt.textContent = '사람 영상을 자기 자신과 비교해도 약 70 · 예시 장면 · 규칙은 Google 공개 코드';
+    chrome(el, 3, 'Video · Google DeepMind 샘플 · MuJoCo(Unitree G1)');
   },
   render(lt) {
     const R2 = 2.35;
-    const k = (Math.floor(lt * 10) + 14) % 60, kr = (Math.floor(lt * 10) + 9) % 60;
-    drawFit(this.L, this.hf[(Math.floor(lt * 24) + 40) % 173], '#DFDED9'); this.R.g.drawImage(this.rf[Math.min(134, Math.floor(lt * 30))], 0, 0, 720, 540, 0, 0, this.R.w, this.R.hh);
-    const wp = prog(lt, 0.0, 0.55, ease.snap); css(this.win, { opacity: wp, transform: `translateY(${(1 - wp) * 50}px) scale(${lerp(0.97, 1, wp)})` });
-    this.rows.forEach((r, i) => rise(r, lt, 0.45 + i * 0.22, 14));
+    drawDuo(this.g, this.hf[(Math.floor(lt * 24) + 40) % 173], this.rf[Math.min(134, Math.floor(lt * 30))], 560);
     const r2 = lt >= R2;
-    this.rd.textContent = r2 ? '라운드 2 / 3' : '라운드 1 / 3';
-    this.rd.style.background = r2 ? V : 'rgba(255,255,255,.12)';
-    const bad = !r2 || lt < R2 + 0.5;
-    this.ic3.style.background = bad ? RED : GR; this.ic3.textContent = bad ? '✗' : '✓';
-    const sh = (lt > 1.15 && lt < 1.55) ? Math.sin(lt * 70) * 6 : 0; this.rows[2].style.transform += ` translateX(${sh}px)`;
-    this.rows[2].style.background = bad && lt > 1.1 ? 'linear-gradient(90deg,rgba(229,72,77,.08),rgba(229,72,77,0))' : 'none';
-    this.rlab.textContent = r2 ? '사람처럼 여러 번 흔듦' : '한 번만 흔듦';
-    css(this.rlab, { background: r2 ? V : RED, opacity: prog(lt, 0.6, 0.2) });
-    const sc = r2 ? lerp(55, 70, prog(lt, R2 + 0.5, 0.7, ease.outCubic)) : 55 * prog(lt, 0.8, 0.8, ease.outCubic);
-    this.num.textContent = Math.round(sc); this.num.style.color = sc >= 69.5 ? V : (sc > 0 ? RED : TX);
-    this.arc.setAttribute('stroke-dashoffset', 754 * (1 - sc / 100)); this.arc.setAttribute('stroke', sc >= 69.5 ? V : RED);
-    css(this.v1, { opacity: r2 ? 1 - prog(lt, R2, 0.2) : prog(lt, 1.5, 0.25), transform: `translateY(${(1 - prog(lt, 1.5, 0.35, ease.snap)) * 16}px)` });
-    css(this.v2, { opacity: prog(lt, R2 + 1.2, 0.25), transform: `translateY(${(1 - prog(lt, R2 + 1.2, 0.35, ease.snap)) * 16}px)` });
-    const sp = spring(lt, R2 + 1.25, 2.6, 0.45); css(this.stamp, { opacity: prog(lt, R2 + 1.25, 0.08), transform: `rotate(-10deg) scale(${lerp(1.8, 1, clamp(sp, 0, 1.1))})` });
-    rise(this.ft, lt, 0.9, 8);
+    this.st.textContent = r2 ? '라운드 2 · 사람처럼 여러 번 흔드는 중' : '라운드 1 · 한 번만 흔들고 멈춤';
+    css(this.st, { background: r2 ? V : RED, opacity: prog(lt, 0.2, 0.2) });
+    rise(this.hd, lt, 0.0); rise(this.c1, lt, 0.35); rise(this.c2, lt, 0.55);
+    this.n1.textContent = Math.round(prog(lt, 0.7, 0.9, ease.outCubic) * 55);
+    this.n2.textContent = Math.round(prog(lt, R2 + 0.3, 0.8, ease.outCubic) * 70);
+    css(this.ok, { opacity: prog(lt, R2 + 1.1, 0.2) });
+    const pp = 1 + 0.05 * Math.max(0, 1 - Math.abs(lt - (R2 + 1.15)) / 0.2); css(this.n2, { transform: `scale(${pp})`, transformOrigin: '0 70%' });
+    rise(this.cc, lt, R2 + 1.2); rise(this.nt, lt, R2 + 1.5, 8);
   } });
 
 /* ④ 점수가 높아도 탈락하는 몸짓 → 펀치라인 */
