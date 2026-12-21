@@ -145,7 +145,7 @@ REEL.scene({ id: 's3', start: B[2] - 0.5 / 30, end: B[3] - 0.5 / 30,
   },
   render(lt) {
     rise(this.hd, lt, 0.0); this.cs.forEach((c, i) => rise(c, lt, 0.4 + i * 0.45));
-    this.cs.forEach((c, i) => { const x = c.querySelector('.x'); const p = spring(lt, 0.75 + i * 0.45, 2.6, 0.45); x.style.display = 'inline-block'; x.style.transform = `scale(${lerp(1.6, 1, clamp(p, 0, 1.1))}) rotate(${i == 2 ? 0 : -4}deg)`; x.style.opacity = prog(lt, 0.75 + i * 0.45, 0.08); });
+    this.cs.forEach((c, i) => { const x = c.querySelector('.x'); const p = spring(lt, 0.75 + i * 0.45, 2.6, 0.45); x.style.display = 'inline-block'; x.style.transform = `scale(${lerp(1.15, 1, clamp(p, 0, 1.1))}) rotate(${i == 2 ? 0 : -4}deg)`; x.style.opacity = prog(lt, 0.75 + i * 0.45, 0.08); });
     rise(this.in, lt, 2.2);
   } });
 
@@ -169,7 +169,7 @@ REEL.scene({ id: 's4', start: B[3] - 0.5 / 30, end: DUR,
   render(lt) {
     this.g.drawImage(this.jb[Math.floor(lt * 10) % 95], 0, 0);
     rise(this.tag, lt, 0.15, 10); rise(this.hd, lt, 0.0); rise(this.cmp, lt, 0.35);
-    const p = spring(lt, 0.6, 2.6, 0.45); this.cmp.querySelector('.sc').style.transform = `scale(${lerp(1.5, 1, clamp(p, 0, 1.1))})`;
+    const p = spring(lt, 0.6, 2.6, 0.45); this.cmp.querySelector(".sc").style.transform = `scale(${lerp(1.12, 1, clamp(p, 0, 1.1))})`;
     rise(this.ln, lt, 1.0, 10); rise(this.pu, lt, 1.6); rise(this.nt, lt, 2.3, 10);
   } });
 
