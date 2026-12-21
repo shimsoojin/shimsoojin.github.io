@@ -83,7 +83,7 @@ REEL.scene({ id: 's1', start: 0, end: B[1] - 0.5 / 30,
     const hh = 860 * z, ww = hh * 0.75; g.save(); g.beginPath(); g.rect(0, 0, 538, 1920); g.clip();
     g.drawImage(this.hf[salF(lt, 0)], 0, 0, 720, 960, 284 - ww * 0.5, 190 - (hh - 860) * 0.5, ww, hh); g.restore();
     g.save(); g.beginPath(); g.rect(542, 0, 538, 1920); g.clip();
-    const rh = 1150 * 1.08 * z, rw = rh * 1080 / 2300; g.drawImage(this.rf[(Math.floor(lt * 30) + 20) % 126], 811 - rw / 2, 20 - (rh - 1242) * 0.3, rw, rh); g.restore();
+    const rh = 1150 * 1.08 * z, rw = rh * 1080 / 2300; g.drawImage(this.rf[Math.min(80, Math.floor(lt * 30) + 20)], 811 - rw / 2, 20 - (rh - 1242) * 0.3, rw, rh); g.restore();
     g.fillStyle = '#000'; g.fillRect(538, 0, 4, 1920);
     pop(this.wrap, lt, 0.7); rise(this.lab, lt, 0.3, 8);
     const yb = 1 + 0.08 * Math.max(0, 1 - Math.abs(lt - 1.0) / 0.25); this.t.querySelector('.y').style.transform = `scale(${yb})`;
@@ -106,7 +106,7 @@ REEL.scene({ id: 's2', start: B[1] - 0.5 / 30, end: B[2] - 0.5 / 30,
     chrome(el, 2, 'Video · Google DeepMind 샘플 · MuJoCo(Unitree G1)');
   },
   render(lt) {
-    drawDuo(this.g, this.hf[salF(lt, 20)], this.rf[(Math.floor(lt * 30) + 20) % 126], 560, lerp(1.0, 1.07, lt / 3.8));
+    drawDuo(this.g, this.hf[salF(lt, 20)], this.rf[Math.min(80, Math.floor(lt * 30) + 20)], 560, lerp(1.0, 1.07, lt / 3.8));
     rise(this.hd, lt, 0.0); rise(this.sb, lt, 0.2, 10);
     rise(this.b1, lt, 0.6); rise(this.ar[0], lt, 0.95, 8); rise(this.b2, lt, 1.1); rise(this.ar[1], lt, 1.45, 8); rise(this.b3, lt, 1.6); rise(this.ft, lt, 2.2, 8);
   } });
