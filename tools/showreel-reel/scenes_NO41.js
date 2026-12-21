@@ -50,12 +50,12 @@ function duo(el, top, hh) {
   const sc = h('div', 'a', el); css(sc, { left: 0, right: 0, top: top + 'px', height: hh + 'px', background: `linear-gradient(${BG} 0%, rgba(244,243,240,0) 10%, rgba(244,243,240,0) 78%, ${BG} 100%)` });
   return c.getContext('2d');
 }
-function drawDuo(g, hum, rob, hh) {
-  const H2 = hh * 2;
+function drawDuo(g, hum, rob, hh, z = 1) {
+  const H2 = hh * 2; g.save(); g.translate(1080, H2 * 0.55); g.scale(z, z); g.translate(-1080, -H2 * 0.55);
   g.fillStyle = '#DFDED9'; g.fillRect(0, 0, 1078, H2);
   const w = H2 * 0.75; g.drawImage(hum, 0, 0, 720, 960, (1078 - w) / 2, 0, w, H2);
   g.fillStyle = BG; g.fillRect(1078, 0, 4, H2);
-  g.drawImage(rob, 0, (1120 - H2 / 1.0 * 1080 / 1080) / 2 > 0 ? 0 : 0, 1080, 1120, 1082, 0, 1078, H2);
+  g.drawImage(rob, 0, 0, 1080, 1120, 1082, 0, 1078, H2); g.restore();
 }
 
 /* ① 풀블리드: 왼쪽 사람 | 오른쪽 Unitree G1 + 로봇 속마음 + 두 줄 제목 (NO.40 타이틀 방식) */
@@ -105,7 +105,7 @@ REEL.scene({ id: 's2', start: B[1] - 0.5 / 30, end: B[2] - 0.5 / 30,
     chrome(el, 2, 'Video · Google DeepMind 샘플 · MuJoCo(Unitree G1)');
   },
   render(lt) {
-    drawDuo(this.g, this.hf[(Math.floor(lt * 24) + 40) % 173], this.rf[Math.floor(lt * 30) % 144], 560);
+    drawDuo(this.g, this.hf[(Math.floor(lt * 24) + 40) % 173], this.rf[Math.floor(lt * 30) % 144], 560, lerp(1.0, 1.07, lt / 3.8));
     rise(this.hd, lt, 0.0); rise(this.sb, lt, 0.2, 10);
     rise(this.b1, lt, 0.6); rise(this.ar[0], lt, 0.95, 8); rise(this.b2, lt, 1.1); rise(this.ar[1], lt, 1.45, 8); rise(this.b3, lt, 1.6); rise(this.ft, lt, 2.2, 8);
   } });
@@ -131,7 +131,7 @@ REEL.scene({ id: 's3', start: B[2] - 0.5 / 30, end: B[3] - 0.5 / 30,
   },
   render(lt) {
     const R2 = 2.35;
-    drawDuo(this.g, this.hf[(Math.floor(lt * 24) + 40) % 173], this.rf[Math.min(134, Math.floor(lt * 30))], 560);
+    drawDuo(this.g, this.hf[(Math.floor(lt * 24) + 40) % 173], this.rf[Math.min(134, Math.floor(lt * 30))], 560, lerp(1.0, 1.07, lt / 4.4));
     const r2 = lt >= R2;
     this.st.textContent = r2 ? '라운드 2 · 사람처럼 여러 번 흔드는 중' : '라운드 1 · 한 번만 흔들고 멈춤';
     css(this.st, { background: r2 ? V : RED, opacity: prog(lt, 0.2, 0.2) });
