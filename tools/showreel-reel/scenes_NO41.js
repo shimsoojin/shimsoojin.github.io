@@ -42,6 +42,7 @@ function drawCover(P, img, zoom = 1, cx = 480) {
 }
 function drawP(P, img, zoom = 1) { const sw = 720 / zoom, sh = sw * P.hh / P.w; P.g.drawImage(img, (720 - sw) / 2, Math.max(0, (960 - sh) / 2 - 20), sw, sh, 0, 0, P.w, P.hh); }
 function drawFit(P, img, bg) { P.g.fillStyle = bg; P.g.fillRect(0, 0, P.w, P.hh); const hh = P.hh, w = hh * 0.75; P.g.drawImage(img, 0, 0, 720, 960, (P.w - w) / 2, 0, w, hh); }
+function salF(lt, off = 0) { const n = 52, k = (Math.floor(lt * 24) + off) % (2 * n); return 36 + (k < n ? k : 2 * n - k - 1); }
 function label(el, x, y, t, on) { const d = h('div', 'a chip', el); css(d, { left: x + 'px', top: y + 'px', background: on ? V : 'rgba(255,255,255,.94)', color: on ? '#fff' : TX, boxShadow: '0 4px 12px rgba(0,0,0,.18)' }); d.textContent = t; return d; }
 
 /* 공통: 위쪽 영상 띠(y 200~760) — 왼쪽 사람(자르지 않음), 오른쪽 G1 렌더, 아래로 배경색에 녹아듦 (NO.40 띠 방식) */
@@ -80,7 +81,7 @@ REEL.scene({ id: 's1', start: 0, end: B[1] - 0.5 / 30,
     const g = this.g, z = lerp(1.0, 1.04, lt / 3.2);
     g.fillStyle = '#DFDED9'; g.fillRect(0, 0, 538, 1920);
     const hh = 860 * z, ww = hh * 0.75; g.save(); g.beginPath(); g.rect(0, 0, 538, 1920); g.clip();
-    g.drawImage(this.hf[Math.min(119, Math.floor(lt * 24) + 34)], 0, 0, 720, 960, 284 - ww * 0.5, 190 - (hh - 860) * 0.5, ww, hh); g.restore();
+    g.drawImage(this.hf[salF(lt, 0)], 0, 0, 720, 960, 284 - ww * 0.5, 190 - (hh - 860) * 0.5, ww, hh); g.restore();
     g.save(); g.beginPath(); g.rect(542, 0, 538, 1920); g.clip();
     const rh = 1150 * 1.08 * z, rw = rh * 1080 / 2300; g.drawImage(this.rf[(Math.floor(lt * 30) + 20) % 126], 811 - rw / 2, 20 - (rh - 1242) * 0.3, rw, rh); g.restore();
     g.fillStyle = '#000'; g.fillRect(538, 0, 4, 1920);
@@ -105,7 +106,7 @@ REEL.scene({ id: 's2', start: B[1] - 0.5 / 30, end: B[2] - 0.5 / 30,
     chrome(el, 2, 'Video · Google DeepMind 샘플 · MuJoCo(Unitree G1)');
   },
   render(lt) {
-    drawDuo(this.g, this.hf[Math.min(119, Math.floor(lt * 24) + 30)], this.rf[(Math.floor(lt * 30) + 20) % 126], 560, lerp(1.0, 1.07, lt / 3.8));
+    drawDuo(this.g, this.hf[salF(lt, 20)], this.rf[(Math.floor(lt * 30) + 20) % 126], 560, lerp(1.0, 1.07, lt / 3.8));
     rise(this.hd, lt, 0.0); rise(this.sb, lt, 0.2, 10);
     rise(this.b1, lt, 0.6); rise(this.ar[0], lt, 0.95, 8); rise(this.b2, lt, 1.1); rise(this.ar[1], lt, 1.45, 8); rise(this.b3, lt, 1.6); rise(this.ft, lt, 2.2, 8);
   } });
@@ -131,7 +132,7 @@ REEL.scene({ id: 's3', start: B[2] - 0.5 / 30, end: B[3] - 0.5 / 30,
   },
   render(lt) {
     const R2 = 2.35;
-    drawDuo(this.g, this.hf[Math.min(119, Math.floor(lt * 24) + 30)], this.rf[Math.min(134, Math.floor(lt * 30))], 560, lerp(1.0, 1.07, lt / 4.4));
+    drawDuo(this.g, this.hf[salF(lt, 20)], this.rf[Math.min(134, Math.floor(lt * 30))], 560, lerp(1.0, 1.07, lt / 4.4));
     const r2 = lt >= R2;
     this.st.textContent = r2 ? '라운드 2 · 손끝을 이마로, 손바닥 아래로' : '라운드 1 · 손이 이마 옆, 손바닥이 앞';
     css(this.st, { background: r2 ? V : RED, opacity: prog(lt, 0.2, 0.2) });
