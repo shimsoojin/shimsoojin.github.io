@@ -38,95 +38,71 @@ function canvasAt(el, x, y, w, hh, r) {
 function blit(P, img, sx, sy, sw, sh, z = 1) { const w2 = sw / z, h2 = sh / z; P.g.drawImage(img, sx + (sw - w2) / 2, sy + (sh - h2) / 2, w2, h2, 0, 0, P.w, P.hh); }
 const fr = (arr, lt, rate = 1, off = 0) => arr[clamp(Math.floor(lt * 30 * rate) + off, 0, arr.length - 1)];
 
-/* ① 창밖은 비, 화면은 눈 — 촬영본 전체 프레임 */
+/* 공통: 촬영본 풀블리드(1:1, 위로 dy만큼 올림) + 위 제목 */
+function fullFrame(el, kicker, title, page) {
+  const o = {};
+  o.cv = h('canvas', 'full', el); o.cv.width = 1080; o.cv.height = 1920; o.g = o.cv.getContext('2d');
+  const gr = h('div', 'full', el); css(gr, { background: 'linear-gradient(rgba(0,0,0,.74) 0%, rgba(0,0,0,.45) 12%, rgba(0,0,0,.12) 20%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 80%, rgba(0,0,0,.6) 86%, #000 92%)' });
+  o.kick = h('div', 'a', el); css(o.kick, { left: M + 'px', top: '226px', fontSize: '30px', fontWeight: 700, color: 'rgba(255,255,255,.92)' }); o.kick.innerHTML = kicker;
+  o.t = h('div', 'a', el); css(o.t, { left: M + 'px', right: M + 'px', top: '276px', fontSize: '84px', fontWeight: 850, lineHeight: 1.16, letterSpacing: '-0.045em', color: '#fff', textShadow: '0 4px 24px rgba(0,0,0,.4)' }); o.t.innerHTML = title;
+  chrome(el, page, '', true);
+  return o;
+}
+function drawFull(o, img, lt, dur, dy = 200, z1 = 1.04) {
+  const z = 1.1 * lerp(1.0, z1, lt / dur), g = o.g; g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
+  g.save(); g.translate(540, 560); g.scale(z, z); g.translate(-540, -560); g.drawImage(img, 0, dy, 1080, 1920 - dy, 0, 0, 1080, 1920 - dy); g.restore();
+}
+function popY(o, lt, t0) { const y = o.t.querySelector('.y'); if (y) y.style.transform = `scale(${1 + 0.12 * Math.max(0, 1 - Math.abs(lt - t0) / 0.25)})`; }
+const YS = `style="color:${Y};display:inline-block"`;
+
+/* ① 창밖은 비, 화면은 눈 */
 REEL.scene({ id: 's1', start: 0, end: B[1] - 0.5 / 30,
   setup(el) {
     this.f = seq('s1', 132);
-    this.cv = h('canvas', 'full', el); this.cv.width = 1080; this.cv.height = 1920; this.g = this.cv.getContext('2d');
-    const gr = h('div', 'full', el); css(gr, { background: 'linear-gradient(rgba(0,0,0,.72) 0%, rgba(0,0,0,.42) 12%, rgba(0,0,0,.12) 20%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 74%, rgba(0,0,0,.6) 79%, #000 85%)' });
-    this.kick = h('div', 'a', el); css(this.kick, { left: M + 'px', top: '226px', fontSize: '30px', fontWeight: 700, color: 'rgba(255,255,255,.92)' });
-    this.kick.innerHTML = `오늘의 로봇 NO.42 · <span style="color:#D6C9FF">Tesla FSD v15 Santa Mode</span>`;
-    this.t = h('div', 'a', el); css(this.t, { left: M + 'px', right: M + 'px', top: '276px', fontSize: '80px', fontWeight: 850, lineHeight: 1.16, letterSpacing: '-0.045em', color: '#fff', textShadow: '0 4px 24px rgba(0,0,0,.35)' });
-    this.t.innerHTML = `창밖은 비인데<br>테슬라 화면은 <span class="y" style="color:${Y};display:inline-block">눈</span>`;
+    this.o = fullFrame(el, `오늘의 로봇 NO.42 · <span style="color:#D6C9FF">Tesla FSD v15 Santa Mode</span>`, `창밖은 비인데<br>테슬라 화면은 <span class="y" ${YS}>눈</span>`, 1);
     this.c1 = h('div', 'chip', el); css(this.c1, { right: M + 'px', top: '536px', background: 'rgba(20,20,20,.72)', color: '#fff' }); this.c1.textContent = '🌧 실제 창밖';
     this.c2 = h('div', 'chip', el); css(this.c2, { left: M + 'px', top: '640px', background: 'rgba(255,255,255,.94)', color: TX, boxShadow: '0 4px 14px rgba(0,0,0,.18)' }); this.c2.textContent = '❄️ 테슬라 화면';
-    this.wrap = h('div', 'a', el); css(this.wrap, { left: '560px', top: '960px', transformOrigin: '10% 100%' });
-    const b = h('div', 'bb', this.wrap); css(b, { position: 'relative', width: 'max-content' }); b.innerHTML = `<span class="tag">차 속마음 · 예시</span><br>오늘은 눈길로 그릴게 ❄️`;
-    const tl = s('svg', { viewBox: '0 0 70 56', width: 70, height: 56 }, this.wrap); tl.setAttribute('class', 'a'); css(tl, { left: '30px', top: '128px', transform: 'scale(.62) scaleX(-1)', transformOrigin: '0 0' }); s('path', { d: 'M8 0 L50 0 C 40 18, 22 38, 2 54 C 12 34, 14 16, 8 0 Z', fill: 'rgba(255,255,255,.97)' }, tl);
-    chrome(el, 1, 'Video · 직접 촬영(Tesla 화면, 12/31)', true);
   },
-  render(lt) {
-    const z = lerp(1.0, 1.035, lt / 3.6), g = this.g;
-    g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
-    g.save(); g.translate(540, 900); g.scale(z, z); g.translate(-540, -900);
-    g.drawImage(fr(this.f, lt), 0, 200, 1080, 1720, 0, 0, 1080, 1720); g.restore();
-    rise(this.kick, lt, 0.0, 8); rise(this.c1, lt, 0.35, 8); rise(this.c2, lt, 0.55, 8); pop(this.wrap, lt, 0.9);
-    const yb = 1 + 0.1 * Math.max(0, 1 - Math.abs(lt - 0.6) / 0.25); this.t.querySelector('.y').style.transform = `scale(${yb})`;
-  } });
+  render(lt) { drawFull(this.o, fr(this.f, lt), lt, 3.6); rise(this.o.kick, lt, 0, 8); rise(this.c1, lt, 0.35, 8); rise(this.c2, lt, 0.55, 8); popY(this.o, lt, 0.6); } });
 
-/* ② 왜 화면에만 눈이 올까? — 모형 → 생성 화면 → 눈 */
+/* ② AI가 다시 그려서, 날씨까지 바꾼다 */
 REEL.scene({ id: 's2', start: B[1] - 0.5 / 30, end: B[2] - 0.5 / 30,
   setup(el) {
     this.f = seq('s2', 180);
-    this.P = canvasAt(el, 0, 200, 1080, 640);
-    const fd = h('div', 'a', el); css(fd, { left: 0, right: 0, top: '200px', height: '640px', background: `linear-gradient(${BG} 0%, rgba(244,243,240,0) 8%, rgba(244,243,240,0) 93%, ${BG} 100%)` });
-    this.hd = h('div', 'a H', el); css(this.hd, { left: M + 'px', right: M + 'px', top: '860px' }); this.hd.innerHTML = `왜 <span style="color:${V}">화면에만</span> 눈이 올까?`;
-    const rows = [['🧱', '예전 화면', '미리 만든 3D 모형을 얹었다 (회색 차·선)', 0],
-      ['🎥', 'FSD v15 Reality View', '카메라가 본 장면을 AI가 실시간으로 다시 그린다', 0],
-      ['❄️', '산타 모드', '그 장면을 통째로 눈 덮인 겨울로. 타이어 자국까지', 1]];
-    this.rows = rows.map(([e, t, d, on], i) => { const r = card(el, { left: M + 'px', right: M + 'px', top: `${966 + i * 150}px`, height: '134px', padding: '18px 28px', display: 'flex', alignItems: 'center', gap: '22px', background: on ? VL : CARD, border: on ? `3px solid ${V}` : `1px solid ${LINE}` });
-      r.innerHTML = `<div style="font-size:50px;line-height:1">${e}</div><div><div style="font-size:30px;font-weight:820;color:${on ? V : SUB};letter-spacing:-0.02em">${t}</div><div style="margin-top:4px;font-size:33px;font-weight:720;letter-spacing:-0.03em;line-height:1.3">${d}</div></div>`; return r; });
-    chrome(el, 2, 'Video · 직접 촬영 · Source · Tesla 릴리스 노트, Not a Tesla App');
+    this.o = fullFrame(el, `<span style="color:#D6C9FF">FSD v15 Reality View</span> · 카메라 장면을 AI가 실시간으로`, `AI가 다시 그려서<br><span class="y" ${YS}>날씨까지</span> 바꾼다`, 2);
   },
-  render(lt) {
-    blit(this.P, fr(this.f, lt), 0, 1020, 1080, 640, lerp(1.0, 1.08, lt / 3.8));
-    rise(this.hd, lt, 0.0); this.rows.forEach((r, i) => rise(r, lt, 0.45 + i * 0.55));
-  } });
+  render(lt) { drawFull(this.o, fr(this.f, lt, 1, 15), lt, 3.8); rise(this.o.kick, lt, 0.1, 8); rise(this.o.t, lt, 0.0, 16); popY(this.o, lt, 0.8); } });
 
-/* ③ 깜빡이도 크리스마스 버전 — 캔디 화살표·손 든 산타 | 반짝이는 루돌프 */
-REEL.scene({ id: 's3', start: B[2] - 0.5 / 30, end: B[3] - 0.5 / 30,
+/* ③a 모퉁이에선 캔디 화살표 */
+const B3 = (B[2] + B[3]) / 2;
+REEL.scene({ id: 's3a', start: B[2] - 0.5 / 30, end: B3,
   setup(el) {
-    this.a = seq('s3a', 180); this.b = seq('s3b', 90);
-    const W2 = (1080 - 2 * 60 - 20) / 2;
-    this.P1 = canvasAt(el, 60, 214, W2, 700, 34); this.P2 = canvasAt(el, 60 + W2 + 20, 214, W2, 700, 34);
-    this.l1 = h('div', 'a', el); css(this.l1, { left: '60px', width: W2 + 'px', top: '934px', fontSize: '29px', fontWeight: 760, lineHeight: 1.32, letterSpacing: '-0.03em' });
-    this.l1.innerHTML = `<span style="color:${GR}">●</span> 모퉁이에선 캔디 화살표,<br>산타는 손 번쩍`;
-    this.l2 = h('div', 'a', el); css(this.l2, { left: (80 + W2) + 'px', width: W2 + 'px', top: '934px', fontSize: '29px', fontWeight: 760, lineHeight: 1.32, letterSpacing: '-0.03em' });
-    this.l2.innerHTML = `<span style="color:${RED}">●</span> 깜빡이 켜면,<br>그쪽 루돌프가 반짝`;
-    this.hd = h('div', 'a H', el); css(this.hd, { left: M + 'px', right: M + 'px', top: '1068px' }); this.hd.innerHTML = `깜빡이도 <span style="color:${V}">크리스마스 버전</span>`;
-    this.ln = h('div', 'a', el); css(this.ln, { left: M + 'px', right: M + 'px', top: '1166px', fontSize: '38px', fontWeight: 760, lineHeight: 1.34, letterSpacing: '-0.03em' });
-    this.ln.innerHTML = `차가 어디로 갈지,<br><span style="color:${V}">보는 사람이 웃으면서 읽는다.</span>`;
-    this.cp = h('div', 'a cap', el); css(this.cp, { left: M + 'px', right: M + 'px', top: '1294px', fontSize: '25px' }); this.cp.textContent = '직접 타 본 장면 · 루돌프·손 동작은 릴리스 노트에 없는 디테일';
-    chrome(el, 3, 'Video · 직접 촬영(Tesla 화면, 12/31)');
+    this.f = seq('s3a', 180);
+    this.o = fullFrame(el, `<span style="color:#D6C9FF">산타 모드</span> · 모퉁이 돌 때`, `빨강·초록<br><span class="y" ${YS}>캔디 화살표</span>`, 3);
+  },
+  render(lt) { drawFull(this.o, fr(this.f, lt, 1, 6), lt, 1.9, 100, 1.05); rise(this.o.kick, lt, 0.05, 8); rise(this.o.t, lt, 0.0, 16); popY(this.o, lt, 0.6); } });
+
+/* ③b 깜빡이 켜면 루돌프가 반짝 — 썰매 가까이 */
+REEL.scene({ id: 's3b', start: B3, end: B[3] - 0.5 / 30,
+  setup(el) {
+    this.f = seq('s3b', 90);
+    this.o = fullFrame(el, `<span style="color:#D6C9FF">산타 모드</span> · 방향 지시등`, `깜빡이 켜면<br><span class="y" ${YS}>루돌프</span>가 반짝`, 3);
   },
   render(lt) {
-    blit(this.P1, fr(this.a, lt, 1.0, 10), 250, 900, 444, 700, 1.0);
-    blit(this.P2, fr(this.b, lt, 0.75, 0), 196, 1010, 444, 700, 1.0);
-    rise(this.P1.wrap, lt, 0.0, 16); rise(this.P2.wrap, lt, 0.2, 16); rise(this.l1, lt, 0.4, 10); rise(this.l2, lt, 0.7, 10);
-    rise(this.hd, lt, 1.1); rise(this.ln, lt, 1.6); rise(this.cp, lt, 2.1, 8);
+    const g = this.o.g, z = lerp(1.0, 1.05, lt / 1.9); g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
+    const sw = 607 / z, sh = 920 / z, cx = 384, cy = 1250;
+    g.drawImage(fr(this.f, lt, 0.9), cx - sw / 2, cy - sh / 2, sw, sh, 0, 120, 1080, 1640);
+    rise(this.o.kick, lt, 0.05, 8); rise(this.o.t, lt, 0.0, 16); popY(this.o, lt, 0.6);
   } });
 
-/* ④ 꾸민 건 날씨뿐 + 펀치라인 (배경에만 눈송이) */
+/* ④ 눈은 가짜, 길은 진짜 */
 REEL.scene({ id: 's4', start: B[3] - 0.5 / 30, end: DUR,
   setup(el) {
-    this.sn = h('canvas', 'full', el); this.sn.width = 1080; this.sn.height = 1920; this.sg = this.sn.getContext('2d');
-    this.flakes = Array.from({ length: 70 }, (_, i) => ({ x: rand(i * 3.1) * 1080, y: rand(i * 7.7) * 1920, r: 3 + rand(i * 1.3) * 6, v: 40 + rand(i * 5.1) * 70, w: rand(i * 2.2) * 6.28 }));
-    this.hd = h('div', 'a H', el); css(this.hd, { left: M + 'px', right: M + 'px', top: '236px' }); this.hd.innerHTML = `꾸민 건 <span style="color:${V}">날씨뿐</span>`;
-    const rows = [['❄️', '눈 · 산타 썰매', '화면 연출. 실제 길은 비에 젖은 아스팔트', 0],
-      ['🚗', '차 · 차선 · 표지판', '카메라가 본 위치 그대로', 1],
-      ['🛠️', '켜는 법', 'HW4 차 · FSD v15.1.3 · 북미 · “Ho Ho Ho”', 0]];
-    this.rows = rows.map(([e, t, d, on], i) => { const r = card(el, { left: M + 'px', right: M + 'px', top: `${360 + i * 160}px`, height: '142px', padding: '20px 28px', display: 'flex', alignItems: 'center', gap: '22px', background: on ? VL : CARD, border: on ? `3px solid ${V}` : `1px solid ${LINE}` });
-      r.innerHTML = `<div style="font-size:52px;line-height:1">${e}</div><div><div style="font-size:29px;font-weight:820;color:${on ? V : SUB}">${t}</div><div style="margin-top:4px;font-size:34px;font-weight:730;letter-spacing:-0.03em;line-height:1.3">${d}</div></div>`; return r; });
-    this.pu = h('div', 'a H', el); css(this.pu, { left: M + 'px', right: M + 'px', top: '880px', fontSize: '96px', lineHeight: 1.14 }); this.pu.innerHTML = `눈은 가짜,<br><span style="color:${V}">길은 진짜.</span>`;
-    this.in = h('div', 'a', el); css(this.in, { left: M + 'px', right: M + 'px', top: '1134px', fontSize: '34px', fontWeight: 700, color: SUB, lineHeight: 1.4 }); this.in.innerHTML = `딱딱한 주행 화면에 표정이 생기면,<br><b style="color:${TX}">로봇 차가 덜 낯설다.</b> <span style="font-size:26px">(우리 해석)</span>`;
-    this.cp = h('div', 'a cap', el); css(this.cp, { left: M + 'px', right: M + 'px', top: '1290px', fontSize: '23px' }); this.cp.textContent = '산타 모드 눈 효과는 릴리스 노트에 없는 변화(Not a Tesla App) · 직접 촬영 12/31';
-    chrome(el, 4, 'Source · Tesla 2026.44.25.8 릴리스 노트 · Not a Tesla App');
+    this.f = seq('s4', 150);
+    this.o = fullFrame(el, `꾸민 건 날씨뿐 · 차·차선·표지판은 그대로`, `눈은 가짜,<br>길은 <span class="y" ${YS}>진짜.</span>`, 4);
+    css(this.o.t, { fontSize: '100px' });
   },
-  render(lt) {
-    const g = this.sg; g.clearRect(0, 0, 1080, 1920); g.fillStyle = 'rgba(124,92,224,.13)';
-    for (const f of this.flakes) { const y = (f.y + lt * f.v) % 1960 - 20, x = f.x + Math.sin(lt * 1.2 + f.w) * 14; g.beginPath(); g.arc(x, y, f.r, 0, 6.283); g.fill(); }
-    rise(this.hd, lt, 0.0); this.rows.forEach((r, i) => rise(r, lt, 0.3 + i * 0.35)); rise(this.pu, lt, 1.6); rise(this.in, lt, 2.3, 10); rise(this.cp, lt, 2.6, 6);
-  } });
+  render(lt) { drawFull(this.o, fr(this.f, lt, 1, 36), lt, 3.8); rise(this.o.t, lt, 0.2, 16); rise(this.o.kick, lt, 0.8, 8); popY(this.o, lt, 1.2); } });
 
 /* 자막(목소리 녹음이 오면 문장 시각으로 채운다) */
 const SUBS = [];
