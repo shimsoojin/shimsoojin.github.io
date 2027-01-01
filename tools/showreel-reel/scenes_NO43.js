@@ -38,13 +38,13 @@ function mk(id, t0, t1, seg, rate, kicker, title, page, tsize, extra) {
       const c = this.cv.getContext('2d'); c.globalAlpha = 1; c.drawImage(this.f[i], sx, sy, cw, ch, 0, 0, 1080, BAND_H);
       c.globalAlpha = fr_; c.drawImage(this.f[Math.min(i + 1, n - 1)], sx, sy, cw, ch, 0, 0, 1080, BAND_H); c.globalAlpha = 1;
       const g = this.bgc; g.filter = 'blur(16px)'; g.drawImage(this.f[i], 240, 0, 600, 972, -40, -40, 620, 1040); g.filter = 'none';
-      rise(this.kick, lt, 0.05, 8); rise(this.t, lt, 0.0, 18);
+      if (t0 === 0) { css(this.kick, { opacity: 1 }); css(this.t, { opacity: 1 }); } else { rise(this.kick, lt, 0.05, 8); rise(this.t, lt, 0.0, 18); }
       const y = this.t.querySelector('.y'); if (y) y.style.transform = `scale(${1 + 0.12 * Math.max(0, 1 - Math.abs(lt - 0.7) / 0.25)})`;
       if (this.ex) rise(this.ex, lt, 0.8, 8);
     } });
 }
 const YS = `style="color:${Y};display:inline-block"`;
-const TOG = `<span style="display:inline-flex;align-items:center;gap:14px">원격 조종 <span class="tg" style="position:relative;display:inline-block;width:92px;height:44px;border-radius:22px;background:${OR}"><span class="kn" style="position:absolute;top:5px;left:53px;width:34px;height:34px;border-radius:17px;background:#fff"></span></span><span class="tl" style="color:${OR};font-weight:850;min-width:70px">ON</span></span>`;
+const TOG = `<span style="display:inline-flex;align-items:center;gap:18px;font-size:40px;margin-top:-14px">원격 조종 <span class="tg" style="position:relative;display:inline-block;width:124px;height:60px;border-radius:30px;background:${OR}"><span class="kn" style="position:absolute;top:6px;left:70px;width:48px;height:48px;border-radius:24px;background:#fff"></span></span><span class="tl" style="color:${OR};font-weight:850;min-width:90px">ON</span></span>`;
 mk('s1', 0, B[1] - 0.5 / 30, 'S1', 0.49, `오늘의 로봇 NO.43 · <span style="color:${OR}">Tesla Optimus Gen 3</span>`, `축구보다 중요한 건<br>원격 조종 <span class="y" ${YS}>0</span>`, 1);
 mk('s2', B[1] - 0.5 / 30, B[2] - 0.5 / 30, 'S2', 0.67, TOG, `이번엔<br>카메라와 로봇 <span class="y" ${YS}>칩</span>만`, 2);
 mk('s3', B[2] - 0.5 / 30, B[3] - 0.5 / 30, 'S3', 0.62, `이번 주 · 1X NEO도`, `원격 조종을<br>기본에서 <span class="y" ${YS}>뺐다</span>`, 3);
@@ -52,7 +52,7 @@ mk('s4', B[3] - 0.5 / 30, DUR, 'S4', 0.77, `Tesla 공개 영상 · 무편집 3�
 /* s2 토글: 0.9초에 ON → OFF로 탁 꺼짐 */
 REEL.scene({ id: 'tog', start: B[1], end: B[2] - 0.5 / 30, setup() {}, render(lt) {
   const p = prog(lt, 0.9, 0.22, ease.snap);
-  document.querySelectorAll('.kn').forEach(k => k.style.left = lerp(53, 5, p) + 'px');
+  document.querySelectorAll('.kn').forEach(k => k.style.left = lerp(70, 6, p) + 'px');
   document.querySelectorAll('.tg').forEach(t => t.style.background = p > 0.5 ? '#48484A' : OR);
   document.querySelectorAll('.tl').forEach(t => { const off = p > 0.5; t.textContent = off ? 'OFF' : 'ON'; t.style.color = off ? '#fff' : OR; });
 } });
