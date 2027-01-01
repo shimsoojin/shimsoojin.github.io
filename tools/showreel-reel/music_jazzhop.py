@@ -47,7 +47,7 @@ def render(p, dur, pings, sf_path, out, seed=7):
     def note(t, ch, k, v, d):
         if 0 <= t < dur: ev.append((t, 1, ch, k, v)); ev.append((min(t + d, dur), 0, ch, k, 0))
     rng = np.random.default_rng(seed)
-    nb = max(2, int((dur - 3.0) // BAR)); C = [chord(r, q) for r, q in p['prog']]
+    nb = max(2, int((dur - 1.2) // BAR)); C = [chord(r, q) for r, q in p['prog']]
     for i in range(nb):
         r, vo, mel = C[i % len(C)]; t = i * BAR
         # 스트링 패드(아주 작게)
