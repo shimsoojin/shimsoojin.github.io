@@ -1,11 +1,11 @@
 /* NO.42 Tesla FSD v15 산타 모드 — 창밖은 비, 화면은 눈 (Soojin 직접 촬영 12/31) */
 const { ease, prog, win, kf, spring, clamp, lerp, rand, noise, split, stagger, css, h, s, cue } = REEL;
-const DUR = 15.0;
+const DUR = 16.3;
 REEL.config({ duration: DUR, fps: 30, width: 1080, height: 1920, audio: null });
 
 const V = '#7C5CE0', VL = '#F1ECFF', BG = '#F4F3F0', CARD = '#FFFFFF', LINE = '#E6E4DF', TX = '#141414', SUB = '#6B6B6B', Y = '#FFE76A', RED = '#D93D42', GR = '#1E8E50';
 const M = 88;
-const B = [0, 3.6, 7.4, 11.2, DUR];
+const B = [0, 3.75, 7.7, 11.7, DUR];
 const seq = (dir, n) => Array.from({ length: n }, (_, i) => REEL.img(`../assets/vid/${dir}/${String(i + 1).padStart(4, '0')}.jpg`));
 const st = document.createElement('style');
 st.textContent = `
@@ -48,7 +48,7 @@ function fullFrame(el, kicker, title, page) {
   chrome(el, page, '', true);
   return o;
 }
-function drawFull(o, img, lt, dur, dy = 200, z1 = 1.04) {
+function drawFull(o, img, lt, dur, dy = 300, z1 = 1.04) {
   const z = 1.1 * lerp(1.0, z1, lt / dur), g = o.g; g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
   g.save(); g.translate(540, 560); g.scale(z, z); g.translate(-540, -560); g.drawImage(img, 0, dy, 1080, 1920 - dy, 0, 0, 1080, 1920 - dy); g.restore();
 }
@@ -60,10 +60,10 @@ REEL.scene({ id: 's1', start: 0, end: B[1] - 0.5 / 30,
   setup(el) {
     this.f = seq('s1', 132);
     this.o = fullFrame(el, `오늘의 로봇 NO.42 · <span style="color:#D6C9FF">Tesla FSD v15 Santa Mode</span>`, `창밖은 비인데<br>테슬라 화면은 <span class="y" ${YS}>눈</span>`, 1);
-    this.c1 = h('div', 'chip', el); css(this.c1, { right: M + 'px', top: '536px', background: 'rgba(20,20,20,.72)', color: '#fff' }); this.c1.textContent = '🌧 실제 창밖';
-    this.c2 = h('div', 'chip', el); css(this.c2, { left: M + 'px', top: '640px', background: 'rgba(255,255,255,.94)', color: TX, boxShadow: '0 4px 14px rgba(0,0,0,.18)' }); this.c2.textContent = '❄️ 테슬라 화면';
+    this.c1 = h('div', 'chip', el); css(this.c1, { right: M + 'px', top: '424px', background: 'rgba(20,20,20,.72)', color: '#fff' }); this.c1.textContent = '🌧 실제 창밖';
+    this.c2 = h('div', 'chip', el); css(this.c2, { left: M + 'px', top: '520px', background: 'rgba(255,255,255,.94)', color: TX, boxShadow: '0 4px 14px rgba(0,0,0,.18)' }); this.c2.textContent = '❄️ 테슬라 화면';
   },
-  render(lt) { drawFull(this.o, fr(this.f, lt), lt, 3.6); rise(this.o.kick, lt, 0, 8); rise(this.c1, lt, 0.35, 8); rise(this.c2, lt, 0.55, 8); popY(this.o, lt, 0.6); } });
+  render(lt) { drawFull(this.o, fr(this.f, lt), lt, 3.75); rise(this.o.kick, lt, 0, 8); rise(this.c1, lt, 0.35, 8); rise(this.c2, lt, 0.55, 8); popY(this.o, lt, 0.6); } });
 
 /* ② AI가 다시 그려서, 날씨까지 바꾼다 */
 REEL.scene({ id: 's2', start: B[1] - 0.5 / 30, end: B[2] - 0.5 / 30,
@@ -74,13 +74,13 @@ REEL.scene({ id: 's2', start: B[1] - 0.5 / 30, end: B[2] - 0.5 / 30,
   render(lt) { drawFull(this.o, fr(this.f, lt, 1, 15), lt, 3.8); rise(this.o.kick, lt, 0.1, 8); rise(this.o.t, lt, 0.0, 16); popY(this.o, lt, 0.8); } });
 
 /* ③a 모퉁이에선 캔디 화살표 */
-const B3 = (B[2] + B[3]) / 2;
+const B3 = 9.5;
 REEL.scene({ id: 's3a', start: B[2] - 0.5 / 30, end: B3,
   setup(el) {
     this.f = seq('s3a', 180);
     this.o = fullFrame(el, `<span style="color:#D6C9FF">산타 모드</span> · 모퉁이 돌 때`, `빨강·초록<br><span class="y" ${YS}>캔디 화살표</span>`, 3);
   },
-  render(lt) { drawFull(this.o, fr(this.f, lt, 1, 6), lt, 1.9, 100, 1.05); rise(this.o.kick, lt, 0.05, 8); rise(this.o.t, lt, 0.0, 16); popY(this.o, lt, 0.6); } });
+  render(lt) { drawFull(this.o, fr(this.f, lt, 1, 6), lt, 1.9, 230, 1.05); rise(this.o.kick, lt, 0.05, 8); rise(this.o.t, lt, 0.0, 16); popY(this.o, lt, 0.6); } });
 
 /* ③b 깜빡이 켜면 루돌프가 반짝 — 썰매 가까이 */
 REEL.scene({ id: 's3b', start: B3, end: B[3] - 0.5 / 30,
@@ -90,8 +90,8 @@ REEL.scene({ id: 's3b', start: B3, end: B[3] - 0.5 / 30,
   },
   render(lt) {
     const g = this.o.g, z = lerp(1.0, 1.05, lt / 1.9); g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
-    const sw = 607 / z, sh = 920 / z, cx = 384, cy = 1250;
-    g.drawImage(fr(this.f, lt, 0.9), cx - sw / 2, cy - sh / 2, sw, sh, 0, 120, 1080, 1640);
+    const sw = 564 / z, sh = 920 / z, cx = 384, cy = 1250;
+    g.drawImage(fr(this.f, lt, 0.9), cx - sw / 2, cy - sh / 2, sw, sh, 0, -90, 1080, 1760);
     rise(this.o.kick, lt, 0.05, 8); rise(this.o.t, lt, 0.0, 16); popY(this.o, lt, 0.6);
   } });
 
@@ -102,14 +102,17 @@ REEL.scene({ id: 's4', start: B[3] - 0.5 / 30, end: DUR,
     this.o = fullFrame(el, `꾸민 건 날씨뿐 · 차·차선·표지판은 그대로`, `눈은 가짜,<br>길은 <span class="y" ${YS}>진짜.</span>`, 4);
     css(this.o.t, { fontSize: '100px' });
   },
-  render(lt) { drawFull(this.o, fr(this.f, lt, 1, 36), lt, 3.8); rise(this.o.t, lt, 0.2, 16); rise(this.o.kick, lt, 0.8, 8); popY(this.o, lt, 1.2); } });
+  render(lt) { drawFull(this.o, fr(this.f, lt, 0.82, 30), lt, 4.6); rise(this.o.t, lt, 0.2, 16); rise(this.o.kick, lt, 0.8, 8); popY(this.o, lt, 1.2); } });
 
 /* 자막(목소리 녹음이 오면 문장 시각으로 채운다) */
-const SUBS = [];
+const SUBS = [[0.09, 3.6, '창밖은 비가 오는데,<br>테슬라 화면은 온통 눈이에요.'],
+  [3.87, 7.55, '카메라가 본 동네를 AI가 다시 그려서,<br>날씨까지 바꿔요.'],
+  [7.81, 11.55, '모퉁이에선 캔디 화살표,<br>깜빡이 켜면 루돌프가 반짝여요.'],
+  [11.81, 15.4, '눈은 가짜지만 길은 진짜.<br>그래서 더 웃으면서 믿게 돼요.']];
 REEL.scene({ id: 'subs', start: 0, end: DUR,
   setup(el) {
-    this.box = h('div', 'a', el); css(this.box, { left: 0, right: 0, top: '1480px', display: 'flex', justifyContent: 'center' });
-    this.sp = h('div', '', this.box); css(this.sp, { background: 'rgba(17,17,17,.78)', color: '#fff', fontSize: '38px', fontWeight: 720, lineHeight: 1.38, padding: '18px 36px', borderRadius: '34px', textAlign: 'center', maxWidth: '944px', letterSpacing: '-0.02em' });
+    this.box = h('div', 'a', el); css(this.box, { left: 0, right: 0, top: '1524px', display: 'flex', justifyContent: 'center' });
+    this.sp = h('div', '', this.box); css(this.sp, { background: 'rgba(17,17,17,.78)', color: '#fff', fontSize: '35px', fontWeight: 720, lineHeight: 1.36, padding: '16px 34px', borderRadius: '34px', textAlign: 'center', maxWidth: '944px', letterSpacing: '-0.02em' });
     this.fade = h('div', 'full', el); css(this.fade, { background: BG, opacity: 0 });
   },
   render(lt) {
