@@ -1,14 +1,14 @@
-/* NO.43 v3 Tesla Optimus Gen 3 — "줄 없는 경기": 포인트는 축구가 아니라 '조종하는 사람이 없다' (다크 · ROBOT)
-   전 장면 세로 풀화면(assets/full), 장면마다 카메라 움직임을 바꾼다: 푸시인 / 흑백→컬러 와이프 / 펀치 줌 / 풀백+정지 */
+/* NO.43 v4 Tesla Optimus Gen 3 — "줄 없는 경기": 포인트는 축구가 아니라 '조종하는 사람이 없다' (다크 · ROBOT)
+   전 장면 세로 풀화면(assets/full), 장면마다 카메라 움직임을 바꾼다: 푸시인 / 글자 전환 / 슬로 펀치 줌 / 풀백+정지. 흑백 금지 */
 const { ease, prog, win, kf, spring, clamp, lerp, rand, noise, split, stagger, css, h, s, cue } = REEL;
 const DUR = 15.0;
 REEL.config({ duration: DUR, fps: 30, width: 1080, height: 1920, audio: null });
 const BG = '#0A0A0A', OR = '#F5A243', Y = '#FFE76A';
 const M = 88;
 const B = [0, 3.6, 7.4, 11.2, DUR];
-const WIPE = 1.35;            // 장면 2 안에서 흑백→컬러로 바뀌는 시각(목소리 '이번엔'에 맞춘다)
-const NF = { S1: 53, S2: 77, S3: 71, S4: 89 };
-const seq = (dir, n) => Array.from({ length: n }, (_, i) => REEL.img(`../assets/full/${dir}/${String(i + 1).padStart(4, '0')}.jpg`));
+const WIPE = 1.35;            // 장면 2 안에서 글자가 '이번엔'으로 바뀌는 시각(목소리 '이번엔'에 맞춘다)
+const NF = { S1: 108, S2: 114, S3: 114, S4: 114 };
+const seq = (dir, n) => Array.from({ length: n }, (_, i) => REEL.img(`../assets/full30/${dir}/${String(i + 1).padStart(4, '0')}.jpg`));
 const st = document.createElement('style');
 st.textContent = `#stage{background:${BG};color:#fff;font-family:Pretendard,sans-serif;letter-spacing:-0.02em} #stage *{box-sizing:border-box}
 .k{font-weight:700;color:rgba(255,255,255,.88);font-size:26px;letter-spacing:.1em;text-shadow:0 1px 8px rgba(0,0,0,.35)}
@@ -30,12 +30,11 @@ function plate(el) {
   const g2 = h('div', 'a', el); css(g2, { left: 0, right: 0, top: '1340px', height: '580px', background: 'linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.42))' });
   return cv.getContext('2d');
 }
-/* 프레임 블렌딩으로 슬로모션 한 장 그리기. z = 확대, fx/fy = 확대 중심(0~1) */
-function draw(c, f, lt, rate, z, fx = 0.5, fy = 0.5, filter = 'none') {
-  const n = f.length, fp = clamp(lt * 30 * rate, 0, n - 1.001), i = Math.floor(fp), a = fp - i;
+/* 실제 속도 프레임 한 장(블렌딩 없음 → 잔상 없음). z = 확대, fx/fy = 확대 중심(0~1) */
+function draw(c, f, lt, rate, z, fx = 0.5, fy = 0.5) {
+  const n = f.length, i = clamp(Math.floor(lt * 30 * rate + 1e-4), 0, n - 1);
   const cw = 1080 / z, ch = 1920 / z, sx = (1080 - cw) * fx, sy = (1920 - ch) * fy;
-  c.filter = filter; c.globalAlpha = 1; c.drawImage(f[i], sx, sy, cw, ch, 0, 0, 1080, 1920);
-  c.globalAlpha = a; c.drawImage(f[Math.min(i + 1, n - 1)], sx, sy, cw, ch, 0, 0, 1080, 1920); c.globalAlpha = 1; c.filter = 'none';
+  c.drawImage(f[i], sx, sy, cw, ch, 0, 0, 1080, 1920);
 }
 const punch = (lt) => 1 + 0.05 * (1 - prog(lt, 0, 0.3, ease.snap));   // 컷 직후 살짝 튀는 확대
 
@@ -44,28 +43,22 @@ REEL.scene({ id: 's1', start: 0, end: B[1] - 0.5 / 30,
   setup(el) { this.f = seq('S1', NF.S1); this.c = plate(el);
     this.k = h('div', 'kk', el); this.k.innerHTML = `오늘의 로봇 NO.43 · <span style="color:${OR}">Tesla Optimus Gen 3</span>`;
     this.t = h('div', 'tt', el); this.t.innerHTML = `축구보다 중요한 건<br>조종하는 사람이 ${YS('없다')}`; chrome(el, 1); },
-  render(lt) { draw(this.c, this.f, lt, 0.49, lerp(1.0, 1.07, lt / 3.6), 0.5, 0.62); pop(this.t, lt, 0.9); } });
+  render(lt) { draw(this.c, this.f, lt, 1, lerp(1.0, 1.07, lt / 3.6), 0.5, 0.62); pop(this.t, lt, 0.9); } });
 
-/* ② 흑백(2024 원격) → 왼쪽에서 오른쪽으로 빛 와이프 → 컬러(이번엔 로봇 칩만) */
+/* ② 컬러 그대로. 글자만 '2024년엔' → '이번엔'으로 밀려 올라가며 바뀐다 (흑백 금지 — 사용자 1/1) */
 REEL.scene({ id: 's2', start: B[1] - 0.5 / 30, end: B[2] - 0.5 / 30,
   setup(el) { this.f = seq('S2', NF.S2); this.c = plate(el);
-    this.edge = h('div', 'a', el); css(this.edge, { top: 0, height: '1920px', width: '160px', background: 'linear-gradient(90deg, rgba(255,231,106,0), rgba(255,231,106,.28), rgba(255,231,106,0))', opacity: 0 });
     this.k1 = h('div', 'kk', el); this.k1.textContent = '2024년 10월 · We, Robot 행사';
-    this.t1 = h('div', 'tt', el); this.t1.innerHTML = `그땐<br>사람이 원격으로 도왔다`; css(this.t1, { color: 'rgba(255,255,255,.86)' });
+    this.t1 = h('div', 'tt', el); this.t1.innerHTML = `그땐<br>사람이 원격으로 도왔다`;
     this.k2 = h('div', 'kk', el); this.k2.textContent = '2026년 12월 · Optimus Gen 3';
     this.t2 = h('div', 'tt', el); this.t2.innerHTML = `이번엔<br>카메라와 로봇 ${YS('칩')}만`; chrome(el, 2); },
   render(lt) {
-    const z = punch(lt) * lerp(1.02, 1.08, lt / 3.8);
-    const p = prog(lt, WIPE, 0.42, ease.inOut), wx = p * 1080;
-    draw(this.c, this.f, lt, 0.67, z, 0.5, 0.6, 'none');                     // 컬러 전체
-    if (p < 1) { this.c.save(); this.c.beginPath(); this.c.rect(wx, 0, 1080 - wx, 1920); this.c.clip();
-      draw(this.c, this.f, lt, 0.67, z, 0.5, 0.6, 'grayscale(1) brightness(.92) contrast(1.05)'); this.c.restore(); }
-    css(this.edge, { left: (wx - 80) + 'px', opacity: p > 0 && p < 1 ? 1 : 0 });
-    const out = prog(lt, WIPE, 0.2, ease.linear);
-    if (lt < WIPE + 0.2) { rise(this.k1, lt, 0.0, 10); rise(this.t1, lt, 0.0, 18); css(this.k1, { opacity: (1 - out) * prog(lt, 0, .45) }); css(this.t1, { opacity: (1 - out) * prog(lt, 0, .45) }); }
-    else { css(this.k1, { opacity: 0 }); css(this.t1, { opacity: 0 }); }
-    if (lt >= WIPE + 0.12) { rise(this.k2, lt, WIPE + 0.12, 10); rise(this.t2, lt, WIPE + 0.12, 18); pop(this.t2, lt, WIPE + 0.75); }
-    else { css(this.k2, { opacity: 0 }); css(this.t2, { opacity: 0 }); }
+    draw(this.c, this.f, lt, 1, punch(lt) * lerp(1.0, 1.05, lt / 3.8), 0.5, 0.6);
+    const o = prog(lt, WIPE, 0.22, ease.inOut), inn = prog(lt, WIPE + 0.1, 0.4, ease.snap);
+    const a1 = prog(lt, 0, 0.4, ease.snap) * (1 - o);
+    css(this.k1, { opacity: a1, transform: `translateY(${-40 * o}px)` }); css(this.t1, { opacity: a1, transform: `translateY(${-60 * o + (1 - prog(lt, 0, .4, ease.snap)) * 18}px)` });
+    css(this.k2, { opacity: inn, transform: `translateY(${(1 - inn) * 30}px)` }); css(this.t2, { opacity: inn, transform: `translateY(${(1 - inn) * 50}px)` });
+    pop(this.t2, lt, WIPE + 0.7);
   } });
 
 /* ③ 슛 순간 발쪽으로 펀치 줌 */
@@ -75,7 +68,7 @@ REEL.scene({ id: 's3', start: B[2] - 0.5 / 30, end: B[3] - 0.5 / 30,
     this.t = h('div', 'tt', el); this.t.innerHTML = `원격 조종을<br>기본에서 ${YS('뺐다')}`; chrome(el, 3); },
   render(lt) {
     const zz = lerp(1.0, 1.12, prog(lt, 1.2, 1.0, ease.inOut));
-    draw(this.c, this.f, lt, 0.62, punch(lt) * zz, 0.5, lerp(0.6, 0.7, prog(lt, 1.2, 1.0, ease.inOut)));
+    draw(this.c, this.f, lt, 1, punch(lt) * zz, 0.5, lerp(0.6, 0.7, prog(lt, 1.2, 1.0, ease.inOut)));
     rise(this.k, lt, 0.05, 8); rise(this.t, lt, 0.0, 18); pop(this.t, lt, 0.8);
   } });
 
@@ -88,7 +81,7 @@ REEL.scene({ id: 's4', start: B[3] - 0.5 / 30, end: DUR,
     this.fn.textContent = '원격 조종 없음은 테슬라 주장 · 독립 검증 전'; chrome(el, 4); },
   render(lt) {
     const L = DUR - B[3], tt = Math.min(lt, L - 0.6);
-    draw(this.c, this.f, tt, 0.77, punch(lt) * lerp(1.14, 1.0, prog(lt, 0, L - 0.6, ease.out)), 0.5, 0.6);
+    draw(this.c, this.f, tt, 1, punch(lt) * lerp(1.14, 1.0, prog(lt, 0, L - 0.6, ease.out)), 0.5, 0.6);
     rise(this.k, lt, 0.05, 8); rise(this.t, lt, 0.0, 18); pop(this.t, lt, 0.9); rise(this.fn, lt, 0.9, 8);
   } });
 
