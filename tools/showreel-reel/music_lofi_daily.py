@@ -61,7 +61,7 @@ def render(p, dur, pings, sf_path, out, seed=3):
     ev = []
     def note(t, ch, k, v, d):
         if t < dur: ev.append((t, 1, ch, k, v)); ev.append((min(t + d, dur), 0, ch, k, 0))
-    nb = max(2, int((dur - 3.0) // BAR))          # 본 마디 수, 그다음 마지막 화음
+    nb = max(2, int((dur - 1.2) // BAR))          # 본 마디 수(그루브를 끝 1.2~3.9초 전까지 이어감, 1/1 사용자 "노래가 중간에 끊기잖아"), 그다음 마지막 화음
     C = [chord(r, q) for r, q in p['prog']]
     rng = np.random.default_rng(seed)
     for i in range(nb):
