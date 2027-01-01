@@ -1,13 +1,13 @@
 /* NO.43 v4 Tesla Optimus Gen 3 — "줄 없는 경기": 포인트는 축구가 아니라 '조종하는 사람이 없다' (다크 · ROBOT)
    전 장면 세로 풀화면(assets/full), 장면마다 카메라 움직임을 바꾼다: 푸시인 / 글자 전환 / 슬로 펀치 줌 / 풀백+정지. 흑백 금지 */
 const { ease, prog, win, kf, spring, clamp, lerp, rand, noise, split, stagger, css, h, s, cue } = REEL;
-const DUR = 15.0;
+const DUR = 17.7;
 REEL.config({ duration: DUR, fps: 30, width: 1080, height: 1920, audio: null });
 const BG = '#0A0A0A', OR = '#F5A243', Y = '#FFE76A';
 const M = 88;
-const B = [0, 3.6, 7.4, 11.2, DUR];
-const WIPE = 1.35;            // 장면 2 안에서 글자가 '이번엔'으로 바뀌는 시각(목소리 '이번엔'에 맞춘다)
-const NF = { S1: 108, S2: 114, S3: 114, S4: 114 };
+const B = [0, 5.45, 10.3, 13.1, DUR];   // 장면 경계 = Soojin 목소리 문장 시작 직전
+const WIPE = 2.45;            // 장면 2 안에서 글자가 '이번엔'으로 바뀌는 시각(목소리 '이번엔'에 맞춘다)
+const NF = { S1: 164, S2: 146, S3: 84, S4: 101 };
 const seq = (dir, n) => Array.from({ length: n }, (_, i) => REEL.img(`../assets/full30/${dir}/${String(i + 1).padStart(4, '0')}.jpg`));
 const st = document.createElement('style');
 st.textContent = `#stage{background:${BG};color:#fff;font-family:Pretendard,sans-serif;letter-spacing:-0.02em} #stage *{box-sizing:border-box}
@@ -43,7 +43,7 @@ REEL.scene({ id: 's1', start: 0, end: B[1] - 0.5 / 30,
   setup(el) { this.f = seq('S1', NF.S1); this.c = plate(el);
     this.k = h('div', 'kk', el); this.k.innerHTML = `오늘의 로봇 NO.43 · <span style="color:${OR}">Tesla Optimus Gen 3</span>`;
     this.t = h('div', 'tt', el); this.t.innerHTML = `축구보다 중요한 건<br>조종하는 사람이 ${YS('없다')}`; chrome(el, 1); },
-  render(lt) { draw(this.c, this.f, lt, 1, lerp(1.0, 1.07, lt / 3.6), 0.5, 0.62); pop(this.t, lt, 0.9); } });
+  render(lt) { draw(this.c, this.f, lt, 1, lerp(1.0, 1.08, lt / B[1]), 0.5, 0.62); pop(this.t, lt, 0.9); } });
 
 /* ② 컬러 그대로. 글자만 '2024년엔' → '이번엔'으로 밀려 올라가며 바뀐다 (흑백 금지 — 사용자 1/1) */
 REEL.scene({ id: 's2', start: B[1] - 0.5 / 30, end: B[2] - 0.5 / 30,
@@ -53,7 +53,7 @@ REEL.scene({ id: 's2', start: B[1] - 0.5 / 30, end: B[2] - 0.5 / 30,
     this.k2 = h('div', 'kk', el); this.k2.textContent = '2026년 12월 · Optimus Gen 3';
     this.t2 = h('div', 'tt', el); this.t2.innerHTML = `이번엔<br>카메라와 로봇 ${YS('칩')}만`; chrome(el, 2); },
   render(lt) {
-    draw(this.c, this.f, lt, 1, punch(lt) * lerp(1.0, 1.05, lt / 3.8), 0.5, 0.6);
+    draw(this.c, this.f, lt, 1, punch(lt) * lerp(1.0, 1.05, lt / (B[2] - B[1])), 0.5, 0.6);
     const o = prog(lt, WIPE, 0.22, ease.inOut), inn = prog(lt, WIPE + 0.1, 0.4, ease.snap);
     const a1 = prog(lt, 0, 0.4, ease.snap) * (1 - o);
     css(this.k1, { opacity: a1, transform: `translateY(${-40 * o}px)` }); css(this.t1, { opacity: a1, transform: `translateY(${-60 * o + (1 - prog(lt, 0, .4, ease.snap)) * 18}px)` });
@@ -77,7 +77,7 @@ REEL.scene({ id: 's4', start: B[3] - 0.5 / 30, end: DUR,
   setup(el) { this.f = seq('S4', NF.S4); this.c = plate(el);
     this.k = h('div', 'kk', el); this.k.textContent = 'Tesla 공개 영상 · 무편집 3분 경기';
     this.t = h('div', 'tt', el); this.t.innerHTML = `뒤에 사람이 없어야<br>곁에 ${YS('둔다')}`;
-    this.fn = h('div', 'a', el); css(this.fn, { left: M + 'px', right: M + 'px', top: '1430px', fontSize: '26px', fontWeight: 600, color: 'rgba(255,255,255,.78)', textShadow: '0 1px 8px rgba(0,0,0,.5)' });
+    this.fn = h('div', 'a', el); css(this.fn, { left: M + 'px', right: M + 'px', top: '1404px', fontSize: '26px', fontWeight: 600, color: 'rgba(255,255,255,.78)', textShadow: '0 1px 8px rgba(0,0,0,.5)' });
     this.fn.textContent = '원격 조종 없음은 테슬라 주장 · 독립 검증 전'; chrome(el, 4); },
   render(lt) {
     const L = DUR - B[3], tt = Math.min(lt, L - 0.6);
@@ -85,7 +85,15 @@ REEL.scene({ id: 's4', start: B[3] - 0.5 / 30, end: DUR,
     rise(this.k, lt, 0.05, 8); rise(this.t, lt, 0.0, 18); pop(this.t, lt, 0.9); rise(this.fn, lt, 0.9, 8);
   } });
 
-const SUBS = [];
+const SUBS = [   // 대본 기준 자막(실제 읽은 말과 다르면 고친다)
+  [0.30, 1.97, '테슬라 옵티머스 축구,'],
+  [2.12, 5.31, '포인트는 공이 아니라<br>원격 조종이 없다는 거예요.'],
+  [5.56, 7.78, '2년 전엔 사람이 원격으로 도왔는데,'],
+  [7.95, 10.15, '이번엔 카메라와 자기 칩만 썼대요.'],
+  [10.40, 12.94, '이번 주 1X NEO도 원격을 뺐어요.'],
+  [13.19, 14.65, '조종하는 사람이 없어야,'],
+  [14.82, 17.06, '로봇을 사람 곁에 믿고 둘 수 있어요.'],
+];
 REEL.scene({ id: 'subs', start: 0, end: DUR,
   setup(el) {
     this.box = h('div', 'a', el); css(this.box, { left: 0, right: 0, top: '1480px', display: 'flex', justifyContent: 'center' });

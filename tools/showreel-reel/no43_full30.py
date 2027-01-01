@@ -3,7 +3,7 @@
 import cv2, numpy as np, os, json, sys
 from concurrent.futures import ProcessPoolExecutor
 SRC = sys.argv[1]; OUT = '/home/claude/sr-no43/assets/full30'
-tr = json.load(open(f'{SRC}/track3.json'))
+tr = json.load(open(f'{SRC}/track4.json'))
 def grade(up):
     lab = cv2.cvtColor(up, cv2.COLOR_BGR2LAB); l, a, b = cv2.split(lab)
     l = cv2.createCLAHE(clipLimit=1.8, tileGridSize=(8, 14)).apply(l)
@@ -28,8 +28,8 @@ jobs = []
 for s, d in tr.items():
     os.makedirs(f'{OUT}/{s}', exist_ok=True)
     n = len(os.listdir(f'{SRC}/r30/{s}'))
-    kk = np.array(d['k'], float) * (n / d['k'][-1]) if s == 'S3' else np.array(d['k'], float)
-    xs = np.interp(np.arange(1, n + 1), kk, d['x'])
+    ts = d['t0'] + np.arange(n) / d['fps']
+    xs = np.interp(ts, d['kt'], d['x'])
     xs = np.convolve(np.pad(xs, 6, 'edge'), np.ones(13) / 13, 'valid')
     jobs += [(s, k, float(xs[k - 1]), d['mode']) for k in range(1, n + 1)]
 with ProcessPoolExecutor(2) as ex: list(ex.map(work, jobs, chunksize=8))
