@@ -1,4 +1,4 @@
-/* NO.43 Tesla Optimus Gen 3 축구 — 움직이는 상대를 읽는 몸 (다크 · ROBOT) */
+/* NO.43 v2 Tesla Optimus Gen 3 — 포인트는 축구가 아니라 '원격 조종 없음' (다크 · ROBOT) */
 const { ease, prog, win, kf, spring, clamp, lerp, rand, noise, split, stagger, css, h, s, cue } = REEL;
 const DUR = 15.0;
 REEL.config({ duration: DUR, fps: 30, width: 1080, height: 1920, audio: null });
@@ -44,10 +44,18 @@ function mk(id, t0, t1, seg, rate, kicker, title, page, tsize, extra) {
     } });
 }
 const YS = `style="color:${Y};display:inline-block"`;
-mk('s1', 0, B[1] - 0.5 / 30, 'S1', 0.49, `오늘의 로봇 NO.43 · <span style="color:${OR}">Tesla Optimus Gen 3</span>`, `사람 조종 없이<br>1대1 <span class="y" ${YS}>축구</span>`, 1);
-mk('s2', B[1] - 0.5 / 30, B[2] - 0.5 / 30, 'S2', 0.67, `사과 테스트는 테이블이 한 번 움직였다`, `공도 상대도<br><span class="y" ${YS}>계속</span> 움직인다`, 2);
-mk('s3', B[2] - 0.5 / 30, B[3] - 0.5 / 30, 'S3', 0.62, `몸으로 공을 지키며, 부딪혀도 균형`, `상대를 읽는 몸,<br>사람 곁에도 <span class="y" ${YS}>필요하다</span>`, 3);
-mk('s4', B[3] - 0.5 / 30, DUR, 'S4', 0.77, `Tesla 공개 영상 · 무편집 3분 경기`, `움직이는 상대를 읽어야<br>사람 옆에도 <span class="y" ${YS}>선다</span>`, 4, 74, '원격 조종 없음은 회사 주장 · 독립 검증 전');
+const TOG = `<span style="display:inline-flex;align-items:center;gap:14px">원격 조종 <span class="tg" style="position:relative;display:inline-block;width:92px;height:44px;border-radius:22px;background:${OR}"><span class="kn" style="position:absolute;top:5px;left:53px;width:34px;height:34px;border-radius:17px;background:#fff"></span></span><span class="tl" style="color:${OR};font-weight:850;min-width:70px">ON</span></span>`;
+mk('s1', 0, B[1] - 0.5 / 30, 'S1', 0.49, `오늘의 로봇 NO.43 · <span style="color:${OR}">Tesla Optimus Gen 3</span>`, `축구보다 중요한 건<br>원격 조종 <span class="y" ${YS}>0</span>`, 1);
+mk('s2', B[1] - 0.5 / 30, B[2] - 0.5 / 30, 'S2', 0.67, TOG, `이번엔<br>카메라와 로봇 <span class="y" ${YS}>칩</span>만`, 2);
+mk('s3', B[2] - 0.5 / 30, B[3] - 0.5 / 30, 'S3', 0.62, `이번 주 · 1X NEO도`, `원격 조종을<br>기본에서 <span class="y" ${YS}>뺐다</span>`, 3);
+mk('s4', B[3] - 0.5 / 30, DUR, 'S4', 0.77, `Tesla 공개 영상 · 무편집 3분 경기`, `뒤에 사람이 없어야<br>곁에 <span class="y" ${YS}>둔다</span>`, 4, 84, '원격 조종 없음은 테슬라 주장 · 독립 검증 전');
+/* s2 토글: 0.9초에 ON → OFF로 탁 꺼짐 */
+REEL.scene({ id: 'tog', start: B[1], end: B[2] - 0.5 / 30, setup() {}, render(lt) {
+  const p = prog(lt, 0.9, 0.22, ease.snap);
+  document.querySelectorAll('.kn').forEach(k => k.style.left = lerp(53, 5, p) + 'px');
+  document.querySelectorAll('.tg').forEach(t => t.style.background = p > 0.5 ? '#48484A' : OR);
+  document.querySelectorAll('.tl').forEach(t => { const off = p > 0.5; t.textContent = off ? 'OFF' : 'ON'; t.style.color = off ? '#fff' : OR; });
+} });
 
 const SUBS = [];
 REEL.scene({ id: 'subs', start: 0, end: DUR,
