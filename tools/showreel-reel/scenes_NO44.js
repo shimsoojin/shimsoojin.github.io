@@ -1,0 +1,79 @@
+/* NO.44 새해 특집 — RM x SFMOMA에서 고른 6점, 로봇과 예술의 공통점·차이점 한 줄씩 (다크) */
+const { ease, prog, clamp, lerp, css, h } = REEL;
+const DUR = 15.0;
+REEL.config({ duration: DUR, fps: 30, width: 1080, height: 1920, audio: null });
+const BG = '#0A0A0A', OR = '#F5A243', Y = '#FFE76A', M = 88;
+const B = [0, 3.6, 5.8, 8.0, 10.2, 12.4, DUR];
+const st = document.createElement('style');
+st.textContent = `#stage{background:${BG};color:#fff;font-family:Pretendard,sans-serif;letter-spacing:-0.02em} #stage *{box-sizing:border-box}
+.k{font-weight:700;color:rgba(255,255,255,.9);font-size:26px;letter-spacing:.1em;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.tt{position:absolute;left:${M}px;right:${M}px;top:292px;font-size:86px;font-weight:850;line-height:1.15;letter-spacing:-0.045em;text-shadow:0 2px 24px rgba(0,0,0,.4)}
+.kk{position:absolute;left:${M}px;right:${M}px;top:244px;font-size:30px;font-weight:700;color:rgba(255,255,255,.92);text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.cr{position:absolute;left:${M}px;right:${M}px;top:1404px;font-size:25px;font-weight:600;color:rgba(255,255,255,.8);text-shadow:0 1px 8px rgba(0,0,0,.5)}`;
+document.head.appendChild(st);
+const YS = (t) => `<span class="y" style="color:${Y};display:inline-block">${t}</span>`;
+function chrome(el, page) {
+  const top = h('div', 'a', el); css(top, { left: M + 'px', right: M + 'px', top: '120px', display: 'flex', justifyContent: 'space-between' });
+  top.innerHTML = `<span class="k">NOT A ROBOT —— NO. 44 · <b style="color:${OR}">NEW YEAR</b></span><span class="k">${page}</span>`;
+}
+function rise(e, lt, t0, d = 20) { const p = prog(lt, t0, 0.45, ease.snap); css(e, { opacity: p, transform: `translateY(${(1 - p) * d}px)` }); }
+function pop(root, lt, at) { const y = root.querySelector('.y'); if (y) y.style.transform = `scale(${1 + 0.12 * Math.max(0, 1 - Math.abs(lt - at) / 0.22)})`; }
+function plate(el) {
+  const cv = h('canvas', 'full', el); cv.width = 1080; cv.height = 1920; css(cv, { width: '1080px', height: '1920px' });
+  const g1 = h('div', 'a', el); css(g1, { left: 0, right: 0, top: 0, height: '760px', background: 'linear-gradient(rgba(0,0,0,.66) 0%, rgba(0,0,0,.4) 48%, rgba(0,0,0,0) 100%)' });
+  const g2 = h('div', 'a', el); css(g2, { left: 0, right: 0, top: '1300px', height: '620px', background: 'linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.45))' });
+  const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; return c;
+}
+/* 가상 카메라: 원본 사진 좌표에서 (cx, cy, 폭) 사각형 a → b 로 이동. 높이 = 폭 × 16/9 */
+function cam(c, img, a, b, p) {
+  const cx = lerp(a[0], b[0], p), cy = lerp(a[1], b[1], p), w = lerp(a[2], b[2], p), hh = w * 16 / 9;
+  c.drawImage(img, cx - w / 2, cy - hh / 2, w, hh, 0, 0, 1080, 1920);
+}
+const WORKS = [
+  { img: 'p1', a: [756, 1008, 1134], b: [930, 1200, 800], k: '애니메이션 셀 · 로봇 동작도 한 프레임씩 설계한다', t: `한 장씩 모이면<br>${YS('움직임')}이 된다`, cr: '' },
+  { img: 'p2', a: [470, 1080, 427], b: [1165, 1110, 427], k: '도라에몽 · 반세기 넘게 사랑받은 로봇', t: `제일 사랑받는 로봇은<br>일꾼 말고 ${YS('친구')}`, cr: '' },
+  { img: 'p3', a: [680, 1000, 980], b: [760, 975, 950], k: '두껍게 쌓은 물감 · 사람 손이 남긴 흔적', t: `로봇은 흔적 없이 반복<br>그림은 ${YS('손자국')}을 남긴다`, cr: '' },
+  { img: 'p4', a: [820, 1258, 983], b: [1390, 1258, 983], k: '노란 꽃 한 다발이 놓인 거실', t: `집에 들어올 로봇도<br>이 거실에 ${YS('어울려야')}`, cr: '' },
+  { img: 'p5', a: [780, 1060, 740], b: [930, 1068, 725], k: '로봇은 시뮬레이션에서 수천 번 넘어지며 배운다', t: `오리는 연습 없이<br>얼음물을 ${YS('건넌다')}`, cr: '' },
+  { img: 'p6', a: [900, 1050, 606], b: [1200, 1070, 606], k: 'Kang Yobae · Spring Sleep, 2017', t: `로봇은 쉬지 않아도<br>우리는 ${YS('푹')} 쉬자`, cr: 'Collection of RM · RM x SFMOMA: Between You and Me' },
+];
+WORKS.forEach((w, i) => {
+  const t0 = B[i], t1 = B[i + 1], L = t1 - t0, last = i === 5;
+  const XF = 0.3;   // 장면 사이 0.3초 디졸브(밝기 급변 = 섬광 방지)
+  REEL.scene({ id: 's' + (i + 1), start: i ? t0 - XF : 0, end: last ? DUR : t1,
+    setup(el) {
+      this.el = el; this.im = REEL.img(`../assets/photos/${w.img}.jpg`); this.c = plate(el);
+      if (i === 0) { this.hk = h('div', 'kk', el); this.hk.textContent = 'RM x SFMOMA에서 고른 6점 · 로봇 디자이너의 새해 한 줄';
+        this.ht = h('div', 'tt', el); this.ht.innerHTML = `Happy New Year<br>${YS('2027')}`; css(this.ht, { fontSize: '104px' }); }
+      this.k = h('div', 'kk', el); this.k.textContent = w.k;
+      this.t = h('div', 'tt', el); this.t.innerHTML = w.t;
+      if (w.cr) { this.cr = h('div', 'cr', el); this.cr.textContent = w.cr; }
+      if (last) { this.end = h('div', 'a', el); css(this.end, { left: 0, right: 0, top: '720px', textAlign: 'center', fontSize: '96px', fontWeight: 850, letterSpacing: '-0.04em', lineHeight: 1.15, textShadow: '0 2px 30px rgba(0,0,0,.55)' });
+        this.end.innerHTML = `Happy New Year<br><span style="color:${Y}">2027</span><div style="font-size:44px;font-weight:750;margin-top:22px">새해 복 많이 받아 🍊</div>`; }
+      chrome(el, `0${i + 1} / 06`);
+    },
+    render(lt) {
+      if (i) { css(this.el, { opacity: clamp(lt / XF, 0, 1) }); lt -= XF; }
+      const p = ease.inOutQuad(clamp(lt / L, 0, 1));
+      const punch = 1;
+      const a = [w.a[0], w.a[1], w.a[2] / punch];
+      cam(this.c, this.im, a, w.b, p);
+      let tIn = 0.0;
+      if (i === 0) {                                     // 첫 1.5초는 새해 인사, 그다음 작품 한 줄
+        const o = prog(lt, 1.45, 0.2, ease.linear);
+        css(this.hk, { opacity: 1 - o }); css(this.ht, { opacity: 1 - o, transform: `translateY(${-40 * o}px)` }); pop(this.ht, lt, 0.7);
+        tIn = 1.6;
+      }
+      if (lt >= tIn) { rise(this.k, lt, tIn + 0.05, 8); rise(this.t, lt, tIn, 18); pop(this.t, lt, tIn + 0.75); }
+      else { css(this.k, { opacity: 0 }); css(this.t, { opacity: 0 }); }
+      if (this.cr) rise(this.cr, lt, 0.6, 8);
+      if (last) {                                        // 마지막 1.2초: 제목을 걷고 새해 인사
+        const e = prog(lt, L - 1.35, 0.3, ease.snap);
+        if (e > 0) { css(this.k, { opacity: 1 - e }); css(this.t, { opacity: 1 - e }); if (this.cr) css(this.cr, { opacity: 1 - e }); }
+        css(this.end, { opacity: e, transform: `scale(${0.94 + 0.06 * e})` });
+        this.c.fillStyle = `rgba(0,0,0,${0.35 * e})`; this.c.fillRect(0, 0, 1080, 1920);
+      }
+    } });
+});
+REEL.scene({ id: 'fade', start: 0, end: DUR, setup(el) { this.f = h('div', 'full', el); css(this.f, { background: BG, opacity: 0 }); },
+  render(lt) { css(this.f, { opacity: prog(lt, DUR - 0.3, 0.3, ease.linear) }); } });
