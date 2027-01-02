@@ -54,7 +54,7 @@ REEL.scene({ id: 'msg', start: 0, end: MSG_END_T,
   render(lt) {
     cam(this.c, this.im, [820, 1235, 900], [820, 1235, 840], ease.inOutQuad(clamp(lt / MSG_END_T, 0, 1)));
     this.c.fillStyle = 'rgba(0,0,0,.5)'; this.c.fillRect(0, 0, 1080, 1920);
-    this.L.forEach((d, j) => { const q = 1;   // 첫 프레임부터 전부 보인다(사용자 "서문에 바로 보여줘") css(d, { opacity: q, transform: `translateY(${(1 - q) * 14}px)` }); });
+    this.L.forEach(d => css(d, { opacity: 1 }));   // 첫 프레임부터 전부 보인다(사용자 "서문에 바로 보여줘")
   } });
 
 WORKS.forEach((w, i) => {
