@@ -1,9 +1,11 @@
 /* NO.44 새해 특집 — RM x SFMOMA에서 고른 6점, 로봇과 예술의 공통점·차이점 한 줄씩 (다크) */
 const { ease, prog, clamp, lerp, css, h } = REEL;
-const DUR = 15.0;
+const DUR = 17.0;   // 마지막 손글씨 인사를 읽을 시간 3초
 REEL.config({ duration: DUR, fps: 30, width: 1080, height: 1920, audio: null });
 const BG = '#0A0A0A', OR = '#F5A243', Y = '#FFE76A', M = 88;
 const B = [0, 3.6, 5.8, 8.0, 10.2, 12.4, DUR];
+const HAND = 'NanumPen';   // 손글씨 글꼴(Gaegu 700 / NanumPen 400)
+const MSG = ['올해도 사람만 할 수 있는 거', '더 많이 발견하고,', '여러 자국을 남길 수 있길요.', '', '새해 복 많이 받으세요.', '월요일 화이팅이에요!'];   // Soojin이 쓴 글 그대로
 const st = document.createElement('style');
 st.textContent = `#stage{background:${BG};color:#fff;font-family:Pretendard,sans-serif;letter-spacing:-0.02em} #stage *{box-sizing:border-box}
 .k{font-weight:700;color:rgba(255,255,255,.9);font-size:26px;letter-spacing:.1em;text-shadow:0 1px 8px rgba(0,0,0,.4)}
@@ -49,8 +51,9 @@ WORKS.forEach((w, i) => {
       this.k = h('div', 'kk', el); this.k.textContent = w.k;
       this.t = h('div', 'tt', el); this.t.innerHTML = w.t;
       this.m = h('div', 'mm', el); this.m.textContent = w.m;
-      if (last) { this.end = h('div', 'a', el); css(this.end, { left: 0, right: 0, top: '720px', textAlign: 'center', fontSize: '96px', fontWeight: 850, letterSpacing: '-0.04em', lineHeight: 1.15, textShadow: '0 2px 30px rgba(0,0,0,.55)' });
-        this.end.innerHTML = `Happy New Year<br><span style="color:${Y}">2027</span><div style="font-size:44px;font-weight:750;margin-top:22px">새해 복 많이 받아 🍊</div>`; }
+      if (last) { this.end = h('div', 'a', el); css(this.end, { left: M + 'px', right: M + 'px', top: '560px', textShadow: '0 2px 24px rgba(0,0,0,.6)' });
+        this.endK = h('div', '', this.end); css(this.endK, { fontSize: '34px', fontWeight: 750, color: Y, marginBottom: '30px', fontFamily: 'Pretendard' }); this.endK.textContent = 'Happy New Year 2027 🍊';
+        this.endL = MSG.map(t => { const d = h('div', '', this.end); css(d, { fontFamily: HAND, fontWeight: HAND === 'Gaegu' ? 700 : 400, fontSize: HAND === 'Gaegu' ? '66px' : '82px', lineHeight: 1.32, minHeight: '30px', color: '#fff' }); d.textContent = t; return d; }); }
       chrome(el, `0${i + 1} / 06`);
     },
     render(lt) {
@@ -67,11 +70,12 @@ WORKS.forEach((w, i) => {
       }
       if (lt >= tIn) { rise(this.k, lt, tIn + 0.05, 8); rise(this.t, lt, tIn, 18); rise(this.m, lt, tIn + 0.3, 8); pop(this.t, lt, tIn + 0.75); }
       else { css(this.k, { opacity: 0 }); css(this.t, { opacity: 0 }); css(this.m, { opacity: 0 }); }
-      if (last) {                                        // 마지막 1.2초: 제목을 걷고 새해 인사
-        const e = prog(lt, L - 1.35, 0.3, ease.snap);
+      if (last) {                                        // 1.6초 뒤: 제목을 걷고 손글씨 새해 인사(줄마다 차례로)
+        const e = prog(lt, 1.6, 0.35, ease.snap);
         if (e > 0) { css(this.k, { opacity: 1 - e }); css(this.t, { opacity: 1 - e }); css(this.m, { opacity: 1 - e }); }
-        css(this.end, { opacity: e, transform: `scale(${0.94 + 0.06 * e})` });
-        this.c.fillStyle = `rgba(0,0,0,${0.35 * e})`; this.c.fillRect(0, 0, 1080, 1920);
+        this.c.fillStyle = `rgba(0,0,0,${0.48 * e})`; this.c.fillRect(0, 0, 1080, 1920);
+        css(this.endK, { opacity: prog(lt, 1.75, 0.4, ease.snap) });
+        this.endL.forEach((d, j) => { const q = prog(lt, 1.95 + j * 0.28, 0.45, ease.snap); css(d, { opacity: q, transform: `translateY(${(1 - q) * 16}px)` }); });
       }
     } });
 });
