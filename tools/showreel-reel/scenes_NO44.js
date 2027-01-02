@@ -5,7 +5,9 @@ REEL.config({ duration: DUR, fps: 30, width: 1080, height: 1920, audio: null });
 const BG = '#0A0A0A', OR = '#F5A243', Y = '#FFE76A', M = 88;
 const MSG_END_T = 3.8;   // 0~3.8초: Soojin 손글씨 새해 인사(서문)
 const B = [3.8, 7.0, 9.0, 11.0, 13.0, 15.0, DUR];
-const HAND = 'NanumPen';
+const HAND = 'GowunBatang';   // 1/1 사용자 선택(나눔펜은 잘 안 읽힘)
+// 손글씨·편지 글꼴: [굵기, 서문 크기, 끝 인사 크기, 자간]
+const HF = { NanumPen: [400, 112, 104, '0'], Gaegu: [700, 80, 80, '-0.01em'], GowunBatang: [700, 62, 64, '-0.03em'], Pretendard: [720, 66, 66, '-0.035em'] }[HAND];
 const MSG_END = ['새해 복 많이 받으세요.', '월요일 화이팅이에요! 🍊'];   // 손글씨 글꼴(Gaegu 700 / NanumPen 400)
 const MSG = ['올해도 사람만 할 수 있는 거', '더 많이 발견하고,', '여러 자국을 남길 수 있길요.', '', '새해 복 많이 받으세요.', '월요일 화이팅이에요!'];   // Soojin이 쓴 글 그대로
 const st = document.createElement('style');
@@ -48,12 +50,12 @@ REEL.scene({ id: 'msg', start: 0, end: MSG_END_T,
     this.im = REEL.img('../assets/photos/p4.jpg'); this.c = plate(el);
     const box = h('div', 'a', el); css(box, { left: M + 'px', right: M + 'px', top: '300px', textShadow: '0 2px 26px rgba(0,0,0,.65)' });
     this.k = h('div', '', box); css(this.k, { fontSize: '38px', fontWeight: 780, color: Y, marginBottom: '34px' }); this.k.textContent = 'Happy New Year 2027 🍊';
-    this.L = MSG.map(t => { const d = h('div', '', box); css(d, { fontFamily: HAND, fontWeight: HAND === 'Gaegu' ? 700 : 400, fontSize: HAND === 'Gaegu' ? '90px' : '112px', lineHeight: 1.22, minHeight: '40px' }); d.textContent = t; return d; });
+    this.L = MSG.map(t => { const d = h('div', '', box); css(d, { fontFamily: HAND, fontWeight: HF[0], fontSize: HF[1] + 'px', letterSpacing: HF[3], lineHeight: 1.32, minHeight: '40px' }); d.textContent = t; return d; });
     const top = h('div', 'a', el); css(top, { left: M + 'px', right: M + 'px', top: '120px' }); top.innerHTML = `<span class="k">NOT A ROBOT —— NO. 44 · <b style="color:${OR}">NEW YEAR</b></span>`;
   },
   render(lt) {
     cam(this.c, this.im, [820, 1235, 900], [820, 1235, 840], ease.inOutQuad(clamp(lt / MSG_END_T, 0, 1)));
-    this.c.fillStyle = 'rgba(0,0,0,.5)'; this.c.fillRect(0, 0, 1080, 1920);
+    this.c.fillStyle = 'rgba(0,0,0,.58)'; this.c.fillRect(0, 0, 1080, 1920);
     this.L.forEach(d => css(d, { opacity: 1 }));   // 첫 프레임부터 전부 보인다(사용자 "서문에 바로 보여줘")
   } });
 
@@ -70,7 +72,7 @@ WORKS.forEach((w, i) => {
       this.m = h('div', 'mm', el); this.m.textContent = w.m;
       if (last) { this.end = h('div', 'a', el); css(this.end, { left: M + 'px', right: M + 'px', top: '700px', textShadow: '0 2px 24px rgba(0,0,0,.6)' });
         this.endK = h('div', '', this.end); css(this.endK, { fontSize: '34px', fontWeight: 750, color: Y, marginBottom: '30px', fontFamily: 'Pretendard' }); this.endK.textContent = 'Happy New Year 2027 🍊';
-        this.endL = MSG_END.map(t => { const d = h('div', '', this.end); css(d, { fontFamily: HAND, fontWeight: HAND === 'Gaegu' ? 700 : 400, fontSize: HAND === 'Gaegu' ? '84px' : '104px', lineHeight: 1.32, minHeight: '30px', color: '#fff' }); d.textContent = t; return d; }); }
+        this.endL = MSG_END.map(t => { const d = h('div', '', this.end); css(d, { fontFamily: HAND, fontWeight: HF[0], fontSize: HF[2] + 'px', letterSpacing: HF[3], lineHeight: 1.32, minHeight: '30px', color: '#fff' }); d.textContent = t; return d; }); }
       chrome(el, `0${i + 1} / 06`);
     },
     render(lt) {
