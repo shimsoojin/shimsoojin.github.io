@@ -1,11 +1,11 @@
 /* NO.44 새해 특집 — RM x SFMOMA에서 고른 6점, 로봇과 예술의 공통점·차이점 한 줄씩 (다크) */
 const { ease, prog, clamp, lerp, css, h } = REEL;
-const DUR = 20.2;   // 맨 앞 손글씨 인사 3.8초 + 작품 6점
+const DUR = 21.0;   // 맨 앞 손글씨 인사 3.8초 + 작품 6점
 REEL.config({ duration: DUR, fps: 30, width: 1080, height: 1920, audio: null });
 const BG = '#0A0A0A', OR = '#F5A243', Y = '#FFE76A', M = 88;
 const TITLE_T = 2.2;     // 0~2.2초: 제목(도라에몽 위, 크게)
-const MSG_END_T = 5.8;   // 2.2~5.8초: Soojin 새해 인사(두 번째 장)
-const B = [5.8, 7.8, 9.8, 11.8, 13.8, 15.8, 17.8, DUR];   // 작품 7점(두 번째 도라에몽 장면은 뺌, 벽 글·텍스트 그림 추가)
+const MSG_END_T = 6.6;   // 2.2~5.8초: Soojin 새해 인사(두 번째 장)
+const B = [6.6, 8.6, 10.6, 12.6, 14.6, 16.6, 18.6, DUR];   // 작품 7점(두 번째 도라에몽 장면은 뺌, 벽 글·텍스트 그림 추가)
 const HAND = 'GowunBatang';   // 1/1 사용자 선택(나눔펜은 잘 안 읽힘)
 // 손글씨·편지 글꼴: [굵기, 서문 크기, 끝 인사 크기, 자간]
 const HF = { NanumPen: [400, 112, 104, '0'], Gaegu: [700, 80, 80, '-0.01em'], GowunBatang: [700, 62, 64, '-0.03em'], Pretendard: [720, 66, 66, '-0.035em'] }[HAND];
@@ -71,18 +71,18 @@ REEL.scene({ id: 'title', start: 0, end: TITLE_T,
 REEL.scene({ id: 'msg', start: TITLE_T - 0.3, end: MSG_END_T,
   setup(el) {
     this.root = el; this.im = REEL.img('../assets/photos/p4.jpg'); this.c = plate(el);
-    const box = h('div', 'a', el); css(box, { left: M + 'px', right: M + 'px', top: '300px', textShadow: '0 2px 26px rgba(0,0,0,.65)' });
-    this.k = h('div', '', box); css(this.k, { fontSize: '38px', fontWeight: 780, color: Y, marginBottom: '34px' }); this.k.textContent = 'Happy New Year 2027 🍊';
-    this.L = MSG.map(t => { const d = h('div', '', box); css(d, { fontFamily: HAND, fontWeight: HF[0], fontSize: HF[1] + 'px', letterSpacing: HF[3], lineHeight: 1.32, minHeight: '40px' }); d.textContent = t; return d; });
-    this.sig = h('div', '', box); css(this.sig, { display: 'flex', alignItems: 'center', gap: '18px', marginTop: '26px' });
-    const gi = REEL.img('../assets/gugu.svg'); css(gi, { width: '118px', height: 'auto', filter: 'drop-shadow(0 4px 10px rgba(0,0,0,.35))' });
-    this.sig.innerHTML = `<span style="font-family:${HAND};font-weight:${HF[0]};font-size:${HF[1]}px;letter-spacing:${HF[3]}">— 구구</span>`; this.sig.prepend(gi);
+    const box = h('div', 'a', el); css(box, { left: '110px', right: '110px', top: '0', bottom: '0', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', color: '#F3EEE4' });   // 그림 없이 조용한 바탕 위 편지(사용자 "그림이랑 글이 섞여서 잘 안 읽혀")
+    this.k = h('div', '', box); css(this.k, { fontSize: '30px', fontWeight: 650, color: '#D9B36A', letterSpacing: '0.14em', marginBottom: '64px' }); this.k.textContent = 'Happy New Year 2027 🍊';
+    this.L = MSG.map(t => { const d = h('div', '', box); css(d, { fontFamily: HAND, fontWeight: HF[0], fontSize: '60px', letterSpacing: HF[3], lineHeight: 1.62, minHeight: '48px' }); d.textContent = t; return d; });
+    this.sig = h('div', '', box); css(this.sig, { display: 'flex', alignItems: 'center', gap: '16px', marginTop: '70px' });
+    const gi = REEL.img('../assets/gugu.svg'); css(gi, { width: '88px', height: 'auto' });
+    this.sig.innerHTML = `<span style="font-family:${HAND};font-weight:${HF[0]};font-size:46px;letter-spacing:${HF[3]};color:#D9B36A">구구 드림</span>`; this.sig.prepend(gi);
     const top = h('div', 'a', el); css(top, { left: M + 'px', right: M + 'px', top: '120px' }); top.innerHTML = `<span class="k">NOT A ROBOT —— NO. 44 · <b style="color:${OR}">NEW YEAR</b></span>`;
   },
   render(lt) {
     this.root.style.opacity = clamp(lt / 0.3, 0, 1); lt -= 0.3;
-    framed(this.c, this.im, [0, 250, 1932, 2050], clamp(lt / (MSG_END_T - TITLE_T), 0, 1));
-    this.c.fillStyle = 'rgba(0,0,0,.58)'; this.c.fillRect(0, 0, 1080, 1920);
+    const c = this.c, gr = c.createRadialGradient(540, 900, 80, 540, 960, 1150);   // 깊은 밤색 단색 + 아주 옅은 빛
+    gr.addColorStop(0, '#2A2420'); gr.addColorStop(1, '#0E0C0B'); c.fillStyle = gr; c.fillRect(0, 0, 1080, 1920);
     this.L.forEach(d => css(d, { opacity: 1 }));
     const g = prog(lt, 0.5, 0.45, ease.outBack || ease.outCubic); css(this.sig, { opacity: g, transform: `translateY(${(1 - g) * 18}px)` });   // 첫 프레임부터 전부 보인다(사용자 "서문에 바로 보여줘")
   } });
