@@ -1,10 +1,12 @@
 /* NO.44 새해 특집 — RM x SFMOMA에서 고른 6점, 로봇과 예술의 공통점·차이점 한 줄씩 (다크) */
 const { ease, prog, clamp, lerp, css, h } = REEL;
-const DUR = 17.0;   // 마지막 손글씨 인사를 읽을 시간 3초
+const DUR = 17.6;   // 맨 앞 손글씨 인사 3.8초 + 작품 6점
 REEL.config({ duration: DUR, fps: 30, width: 1080, height: 1920, audio: null });
 const BG = '#0A0A0A', OR = '#F5A243', Y = '#FFE76A', M = 88;
-const B = [0, 3.6, 5.8, 8.0, 10.2, 12.4, DUR];
-const HAND = 'NanumPen';   // 손글씨 글꼴(Gaegu 700 / NanumPen 400)
+const MSG_END_T = 3.8;   // 0~3.8초: Soojin 손글씨 새해 인사(서문)
+const B = [3.8, 7.0, 9.0, 11.0, 13.0, 15.0, DUR];
+const HAND = 'NanumPen';
+const MSG_END = ['새해 복 많이 받으세요.', '월요일 화이팅이에요! 🍊'];   // 손글씨 글꼴(Gaegu 700 / NanumPen 400)
 const MSG = ['올해도 사람만 할 수 있는 거', '더 많이 발견하고,', '여러 자국을 남길 수 있길요.', '', '새해 복 많이 받으세요.', '월요일 화이팅이에요!'];   // Soojin이 쓴 글 그대로
 const st = document.createElement('style');
 st.textContent = `#stage{background:${BG};color:#fff;font-family:Pretendard,sans-serif;letter-spacing:-0.02em} #stage *{box-sizing:border-box}
@@ -40,42 +42,57 @@ const WORKS = [   // k = 작가 · 제목 · 연도(라벨·SFMOMA 기준), m = 
   { img: 'p5', a: [780, 1060, 740], b: [930, 1068, 725], k: '김종학 · 〈설경〉 2015', m: 'RM이 겨울마다 침실에 거는 그림', t: `오리는 연습 없이<br>얼음물을 ${YS('건넌다')}` },
   { img: 'p6', a: [900, 1050, 606], b: [1200, 1070, 606], k: '강요배 · 〈Spring Sleep〉 2017', m: '봄볕 아래 잠든 고양이 · RM 소장', t: `로봇은 쉬지 않아도<br>우리는 ${YS('푹')} 쉬자` },
 ];
+/* 서문(0~3.8초): 손상기 거실 그림을 어둡게 깔고, Soojin이 쓴 새해 인사를 크게 손글씨로. 첫 프레임부터 첫 줄이 보인다 */
+REEL.scene({ id: 'msg', start: 0, end: MSG_END_T,
+  setup(el) {
+    this.im = REEL.img('../assets/photos/p4.jpg'); this.c = plate(el);
+    const box = h('div', 'a', el); css(box, { left: M + 'px', right: M + 'px', top: '300px', textShadow: '0 2px 26px rgba(0,0,0,.65)' });
+    this.k = h('div', '', box); css(this.k, { fontSize: '38px', fontWeight: 780, color: Y, marginBottom: '34px' }); this.k.textContent = 'Happy New Year 2027 🍊';
+    this.L = MSG.map(t => { const d = h('div', '', box); css(d, { fontFamily: HAND, fontWeight: HAND === 'Gaegu' ? 700 : 400, fontSize: HAND === 'Gaegu' ? '90px' : '112px', lineHeight: 1.22, minHeight: '40px' }); d.textContent = t; return d; });
+    const top = h('div', 'a', el); css(top, { left: M + 'px', right: M + 'px', top: '120px' }); top.innerHTML = `<span class="k">NOT A ROBOT —— NO. 44 · <b style="color:${OR}">NEW YEAR</b></span>`;
+  },
+  render(lt) {
+    cam(this.c, this.im, [820, 1235, 900], [820, 1235, 840], ease.inOutQuad(clamp(lt / MSG_END_T, 0, 1)));
+    this.c.fillStyle = 'rgba(0,0,0,.5)'; this.c.fillRect(0, 0, 1080, 1920);
+    this.L.forEach((d, j) => { const q = 1;   // 첫 프레임부터 전부 보인다(사용자 "서문에 바로 보여줘") css(d, { opacity: q, transform: `translateY(${(1 - q) * 14}px)` }); });
+  } });
+
 WORKS.forEach((w, i) => {
   const t0 = B[i], t1 = B[i + 1], L = t1 - t0, last = i === 5;
   const XF = 0.3;   // 장면 사이 0.3초 디졸브(밝기 급변 = 섬광 방지)
-  REEL.scene({ id: 's' + (i + 1), start: i ? t0 - XF : 0, end: last ? DUR : t1,
+  REEL.scene({ id: 's' + (i + 1), start: t0 - XF, end: last ? DUR : t1,
     setup(el) {
       this.el = el; this.im = REEL.img(`../assets/photos/${w.img}.jpg`); this.c = plate(el);
-      if (i === 0) { this.hk = h('div', 'kk', el); this.hk.textContent = 'Happy New Year 2027 · RM x SFMOMA에서 고른 6점';
+      if (i === 0) { this.hk = h('div', 'kk', el); this.hk.textContent = 'RM x SFMOMA에서 고른 6점';
         this.ht = h('div', 'tt', el); this.ht.innerHTML = `그림 앞에서<br>${YS('로봇')} 생각`; css(this.ht, { fontSize: '104px' }); }
       this.k = h('div', 'kk', el); this.k.textContent = w.k;
       this.t = h('div', 'tt', el); this.t.innerHTML = w.t;
       this.m = h('div', 'mm', el); this.m.textContent = w.m;
-      if (last) { this.end = h('div', 'a', el); css(this.end, { left: M + 'px', right: M + 'px', top: '560px', textShadow: '0 2px 24px rgba(0,0,0,.6)' });
+      if (last) { this.end = h('div', 'a', el); css(this.end, { left: M + 'px', right: M + 'px', top: '700px', textShadow: '0 2px 24px rgba(0,0,0,.6)' });
         this.endK = h('div', '', this.end); css(this.endK, { fontSize: '34px', fontWeight: 750, color: Y, marginBottom: '30px', fontFamily: 'Pretendard' }); this.endK.textContent = 'Happy New Year 2027 🍊';
-        this.endL = MSG.map(t => { const d = h('div', '', this.end); css(d, { fontFamily: HAND, fontWeight: HAND === 'Gaegu' ? 700 : 400, fontSize: HAND === 'Gaegu' ? '66px' : '82px', lineHeight: 1.32, minHeight: '30px', color: '#fff' }); d.textContent = t; return d; }); }
+        this.endL = MSG_END.map(t => { const d = h('div', '', this.end); css(d, { fontFamily: HAND, fontWeight: HAND === 'Gaegu' ? 700 : 400, fontSize: HAND === 'Gaegu' ? '84px' : '104px', lineHeight: 1.32, minHeight: '30px', color: '#fff' }); d.textContent = t; return d; }); }
       chrome(el, `0${i + 1} / 06`);
     },
     render(lt) {
-      if (i) { css(this.el, { opacity: clamp(lt / XF, 0, 1) }); lt -= XF; }
+      css(this.el, { opacity: clamp(lt / XF, 0, 1) }); lt -= XF;
       const p = ease.inOutQuad(clamp(lt / L, 0, 1));
       const punch = 1;
       const a = [w.a[0], w.a[1], w.a[2] / punch];
       cam(this.c, this.im, a, w.b, p);
       let tIn = 0.0;
       if (i === 0) {                                     // 첫 1.5초는 새해 인사, 그다음 작품 한 줄
-        const o = prog(lt, 1.9, 0.2, ease.linear);
+        const o = prog(lt, 1.3, 0.2, ease.linear);
         css(this.hk, { opacity: 1 - o }); css(this.ht, { opacity: 1 - o, transform: `translateY(${-40 * o}px)` }); pop(this.ht, lt, 0.7);
-        tIn = 2.05;
+        tIn = 1.45;
       }
       if (lt >= tIn) { rise(this.k, lt, tIn + 0.05, 8); rise(this.t, lt, tIn, 18); rise(this.m, lt, tIn + 0.3, 8); pop(this.t, lt, tIn + 0.75); }
       else { css(this.k, { opacity: 0 }); css(this.t, { opacity: 0 }); css(this.m, { opacity: 0 }); }
       if (last) {                                        // 1.6초 뒤: 제목을 걷고 손글씨 새해 인사(줄마다 차례로)
-        const e = prog(lt, 1.6, 0.35, ease.snap);
+        const e = prog(lt, 1.3, 0.3, ease.snap);
         if (e > 0) { css(this.k, { opacity: 1 - e }); css(this.t, { opacity: 1 - e }); css(this.m, { opacity: 1 - e }); }
         this.c.fillStyle = `rgba(0,0,0,${0.48 * e})`; this.c.fillRect(0, 0, 1080, 1920);
-        css(this.endK, { opacity: prog(lt, 1.75, 0.4, ease.snap) });
-        this.endL.forEach((d, j) => { const q = prog(lt, 1.95 + j * 0.28, 0.45, ease.snap); css(d, { opacity: q, transform: `translateY(${(1 - q) * 16}px)` }); });
+        css(this.endK, { opacity: prog(lt, 1.4, 0.3, ease.snap) });
+        this.endL.forEach((d, j) => { const q = prog(lt, 1.5 + j * 0.25, 0.35, ease.snap); css(d, { opacity: q, transform: `translateY(${(1 - q) * 16}px)` }); });
       }
     } });
 });
