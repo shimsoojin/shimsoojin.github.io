@@ -99,8 +99,8 @@ REEL.scene({ id: 'title', start: 0, end: TITLE_T,
 /* 서문(0~3.8초): 손상기 거실 그림을 어둡게 깔고, Soojin이 쓴 새해 인사를 크게 손글씨로. 첫 프레임부터 첫 줄이 보인다 */
 REEL.scene({ id: 'msg', start: TITLE_T - 0.3, end: MSG_END_T,
   setup(el) {
-    this.root = el; this.c = plate(el); this.off = document.createElement('canvas'); this.off.width = 540; this.off.height = 960;
-    const box = h('div', 'a', el); css(box, { left: '110px', right: '110px', top: '0', bottom: '0', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', color: '#F3EEE4' });   // 그림 없이 조용한 바탕 위 편지(사용자 "그림이랑 글이 섞여서 잘 안 읽혀")
+    this.root = el; this.c = plate(el); this.gf = Array.from({ length: 161 }, (_, i) => REEL.img(`../assets/gull/${String(i + 1).padStart(4, '0')}.jpg`));   // Soojin 영상 IMG_0442(바닷가 갈매기, 구구와 어울림)
+    const box = h('div', 'a', el); css(box, { left: '110px', right: '110px', top: '0', bottom: '0', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', color: '#F3EEE4', textShadow: '0 2px 18px rgba(0,0,0,.7), 0 0 4px rgba(0,0,0,.5)' });   // 그림 없이 조용한 바탕 위 편지(사용자 "그림이랑 글이 섞여서 잘 안 읽혀")
     this.k = h('div', '', box); css(this.k, { fontSize: '30px', fontWeight: 650, color: '#D9B36A', letterSpacing: '0.14em', marginBottom: '64px' }); this.k.textContent = 'Happy New Year 2027 🍊';
     this.L = MSG.map(t => { const d = h('div', '', box); css(d, { fontFamily: HAND, fontWeight: HF[0], fontSize: '60px', letterSpacing: HF[3], lineHeight: 1.62, minHeight: '48px' }); d.textContent = t; return d; });
     this.sig = h('div', '', box); css(this.sig, { display: 'flex', alignItems: 'center', gap: '16px', marginTop: '70px' });
@@ -110,9 +110,9 @@ REEL.scene({ id: 'msg', start: TITLE_T - 0.3, end: MSG_END_T,
   },
   render(lt) {
     this.root.style.opacity = clamp(lt / 0.3, 0, 1); lt -= 0.3;
-    snowWalk(this.off, Math.max(lt, 0));                 // 눈 언덕을 발자국 찍으며 걷는 두 사람(코드로 그린 장면, 블러로 깔기)
-    const c = this.c; c.filter = 'blur(6px)'; c.drawImage(this.off, -20, -36, 1120, 1992); c.filter = 'none';
-    c.fillStyle = 'rgba(12,16,26,.42)'; c.fillRect(0, 0, 1080, 1920);
+    const fi = clamp(Math.floor(Math.max(lt + 0.3, 0) * 30 * 0.92), 0, 160);   // 0.92배 살짝 슬로
+    const c = this.c; c.filter = 'blur(7px) saturate(.9)'; c.drawImage(this.gf[fi], -24, -42, 1128, 2004); c.filter = 'none';
+    c.fillStyle = 'rgba(14,16,20,.52)'; c.fillRect(0, 0, 1080, 1920);
     this.L.forEach(d => css(d, { opacity: 1 }));
     const g = prog(lt, 0.5, 0.45, ease.outBack || ease.outCubic); css(this.sig, { opacity: g, transform: `translateY(${(1 - g) * 18}px)` });   // 첫 프레임부터 전부 보인다(사용자 "서문에 바로 보여줘")
   } });
