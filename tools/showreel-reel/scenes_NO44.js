@@ -1,6 +1,6 @@
 /* NO.44 새해 특집 — RM x SFMOMA에서 고른 6점, 로봇과 예술의 공통점·차이점 한 줄씩 (다크) */
 const { ease, prog, clamp, lerp, css, h } = REEL;
-const DUR = 17.6;   // 맨 앞 손글씨 인사 3.8초 + 작품 6점
+const DUR = 18.6;   // 맨 앞 손글씨 인사 3.8초 + 작품 6점
 REEL.config({ duration: DUR, fps: 30, width: 1080, height: 1920, audio: null });
 const BG = '#0A0A0A', OR = '#F5A243', Y = '#FFE76A', M = 88;
 const MSG_END_T = 3.8;   // 0~3.8초: Soojin 손글씨 새해 인사(서문)
@@ -16,13 +16,13 @@ st.textContent = `#stage{background:${BG};color:#fff;font-family:Pretendard,sans
 .mm{position:absolute;left:88px;right:88px;top:512px;font-size:31px;font-weight:650;color:rgba(255,255,255,.9);text-shadow:0 1px 10px rgba(0,0,0,.5)}
 .cr{position:absolute;left:${M}px;right:${M}px;top:1404px;font-size:25px;font-weight:600;color:rgba(255,255,255,.8);text-shadow:0 1px 8px rgba(0,0,0,.5)}`;
 document.head.appendChild(st);
-const YS = (t) => `<span class="y" style="color:${Y};display:inline-block">${t}</span>`;
+const YS = (t) => `<span class="y" style="color:${Y};display:inline-block;transform-origin:center 80%">${t}</span>`;
 function chrome(el, page) {
   const top = h('div', 'a', el); css(top, { left: M + 'px', right: M + 'px', top: '120px', display: 'flex', justifyContent: 'space-between' });
   top.innerHTML = `<span class="k">NOT A ROBOT —— NO. 44 · <b style="color:${OR}">NEW YEAR</b></span><span class="k">${page}</span>`;
 }
 function rise(e, lt, t0, d = 20) { const p = prog(lt, t0, 0.45, ease.snap); css(e, { opacity: p, transform: `translateY(${(1 - p) * d}px)` }); }
-function pop(root, lt, at) { const y = root.querySelector('.y'); if (y) y.style.transform = `scale(${1 + 0.12 * Math.max(0, 1 - Math.abs(lt - at) / 0.22)})`; }
+function pop(root, lt, at) { const y = root.querySelector('.y'); if (y) y.style.transform = `scale(${1 + 0.06 * Math.max(0, 1 - Math.abs(lt - at) / 0.22)})`; }
 function plate(el) {
   const cv = h('canvas', 'full', el); cv.width = 1080; cv.height = 1920; css(cv, { width: '1080px', height: '1920px' });
   const g1 = h('div', 'a', el); css(g1, { left: 0, right: 0, top: 0, height: '760px', background: 'linear-gradient(rgba(0,0,0,.66) 0%, rgba(0,0,0,.4) 48%, rgba(0,0,0,0) 100%)' });
@@ -88,11 +88,11 @@ WORKS.forEach((w, i) => {
       if (lt >= tIn) { rise(this.k, lt, tIn + 0.05, 8); rise(this.t, lt, tIn, 18); rise(this.m, lt, tIn + 0.3, 8); pop(this.t, lt, tIn + 0.75); }
       else { css(this.k, { opacity: 0 }); css(this.t, { opacity: 0 }); css(this.m, { opacity: 0 }); }
       if (last) {                                        // 1.6초 뒤: 제목을 걷고 손글씨 새해 인사(줄마다 차례로)
-        const e = prog(lt, 1.3, 0.3, ease.snap);
+        const e = prog(lt, 1.7, 0.3, ease.snap);
         if (e > 0) { css(this.k, { opacity: 1 - e }); css(this.t, { opacity: 1 - e }); css(this.m, { opacity: 1 - e }); }
         this.c.fillStyle = `rgba(0,0,0,${0.48 * e})`; this.c.fillRect(0, 0, 1080, 1920);
-        css(this.endK, { opacity: prog(lt, 1.4, 0.3, ease.snap) });
-        this.endL.forEach((d, j) => { const q = prog(lt, 1.5 + j * 0.25, 0.35, ease.snap); css(d, { opacity: q, transform: `translateY(${(1 - q) * 16}px)` }); });
+        css(this.endK, { opacity: prog(lt, 1.8, 0.3, ease.snap) });
+        this.endL.forEach((d, j) => { const q = prog(lt, 1.9 + j * 0.2, 0.35, ease.snap); css(d, { opacity: q, transform: `translateY(${(1 - q) * 16}px)` }); });
       }
     } });
 });
