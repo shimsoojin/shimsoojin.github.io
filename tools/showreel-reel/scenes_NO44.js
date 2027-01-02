@@ -1,11 +1,11 @@
 /* NO.44 새해 특집 — RM x SFMOMA에서 고른 6점, 로봇과 예술의 공통점·차이점 한 줄씩 (다크) */
 const { ease, prog, clamp, lerp, css, h } = REEL;
-const DUR = 17.0;   // 맨 앞 손글씨 인사 3.8초 + 작품 6점
+const DUR = 20.2;   // 맨 앞 손글씨 인사 3.8초 + 작품 6점
 REEL.config({ duration: DUR, fps: 30, width: 1080, height: 1920, audio: null });
 const BG = '#0A0A0A', OR = '#F5A243', Y = '#FFE76A', M = 88;
 const TITLE_T = 2.2;     // 0~2.2초: 제목(도라에몽 위, 크게)
 const MSG_END_T = 5.8;   // 2.2~5.8초: Soojin 새해 인사(두 번째 장)
-const B = [5.8, 8.0, 10.0, 12.0, 14.0, DUR];   // 작품 5점(두 번째 도라에몽 장면은 사용자 요청으로 뺌)
+const B = [5.8, 7.8, 9.8, 11.8, 13.8, 15.8, 17.8, DUR];   // 작품 7점(두 번째 도라에몽 장면은 뺌, 벽 글·텍스트 그림 추가)
 const HAND = 'GowunBatang';   // 1/1 사용자 선택(나눔펜은 잘 안 읽힘)
 // 손글씨·편지 글꼴: [굵기, 서문 크기, 끝 인사 크기, 자간]
 const HF = { NanumPen: [400, 112, 104, '0'], Gaegu: [700, 80, 80, '-0.01em'], GowunBatang: [700, 62, 64, '-0.03em'], Pretendard: [720, 66, 66, '-0.035em'] }[HAND];
@@ -52,6 +52,8 @@ const WORKS = [   // k = 작가 · 제목 · 연도(라벨·SFMOMA 기준), m = 
   { img: 'p4', r: [0, 250, 1932, 2050], k: '손상기 · 〈공작도시 - 아이러니〉 1987', m: '잘 꾸민 거실에 걸린 작가 자신의 그림, 도시의 아이러니', t: `집에 들어올 로봇도<br>이 거실에 ${YS('어울려야')}` },
   { img: 'p1', r: [0, 0, 1512, 2016], k: '작자 미상 · 포켓몬 애니메이션 셀', m: 'TV 애니메이션을 만들던 손그림 한 장', t: `한 장씩 모이면<br>${YS('움직임')}이 된다` },
   { img: 'p9', r: [0, 0, 1932, 2576], k: '백남준 · 〈TV 부처〉 · SFMOMA 소장', m: '불상이 카메라에 찍힌 자기 모습을 TV로 바라본다', t: `화면 속 나를 보는 부처<br>로봇의 눈도 ${YS('카메라')}다` },
+  { img: 'p10', r: [0, 0, 1932, 2000], k: 'RM x SFMOMA · 〈I Don’t Know But I Like It〉 방', m: 'RM이 직접 쓴 글 · “말로 설명은 안 되는데, 좋아.”', t: `이유 없이 좋은 것<br>로봇은 아직 ${YS('모른다')}` },
+  { img: 'p11', r: [0, 50, 1932, 2050], k: '회색 하늘 · 월요일 · 청구서 · 이별…', m: '사람을 우울하게 만드는 것들을 적은 그림', t: `로봇은 월요일에도<br>기분이 ${YS('그대로')}` },
   { img: 'p5', r: [0, 0, 1512, 2016], k: '김종학 · 〈설경〉 2015', m: 'RM이 겨울마다 침실에 거는 그림', t: `오리는 연습 없이<br>얼음물을 ${YS('건넌다')}` },
   { img: 'p6', r: [0, 300, 1932, 1600], k: '강요배 · 〈Spring Sleep〉 2017', m: '봄볕 아래 잠든 고양이 · RM 소장', t: `로봇은 쉬지 않아도<br>우리는 ${YS('푹')} 쉬자` },
 ];
@@ -96,7 +98,8 @@ WORKS.forEach((w, i) => {
       this.k = h('div', 'kk', el); this.k.textContent = w.k;
       this.t = h('div', 'tt', el); this.t.innerHTML = w.t;
       this.m = h('div', 'mm', el); this.m.textContent = w.m;
-      if (last) { this.end = h('div', 'a', el); css(this.end, { left: M + 'px', right: M + 'px', top: '700px', textShadow: '0 2px 24px rgba(0,0,0,.6)' });
+      if (false) { this.end = h('div', 'a', el);   // 끝 새해 인사는 사용자 요청으로 뺌
+ css(this.end, { left: M + 'px', right: M + 'px', top: '700px', textShadow: '0 2px 24px rgba(0,0,0,.6)' });
         this.endK = h('div', '', this.end); css(this.endK, { fontSize: '34px', fontWeight: 750, color: Y, marginBottom: '30px', fontFamily: 'Pretendard' }); this.endK.textContent = 'Happy New Year 2027 🍊';
         this.endL = MSG_END.map(t => { const d = h('div', '', this.end); css(d, { fontFamily: HAND, fontWeight: HF[0], fontSize: HF[2] + 'px', letterSpacing: HF[3], lineHeight: 1.32, minHeight: '30px', color: '#fff' }); d.textContent = t; return d; }); }
       chrome(el, `0${i + 1} / 0${WORKS.length}`);
@@ -114,7 +117,7 @@ WORKS.forEach((w, i) => {
       }
       if (lt >= tIn) { rise(this.k, lt, tIn + 0.05, 8); rise(this.t, lt, tIn, 18); rise(this.m, lt, tIn + 0.3, 8); pop(this.t, lt, tIn + 0.75); }
       else { css(this.k, { opacity: 0 }); css(this.t, { opacity: 0 }); css(this.m, { opacity: 0 }); }
-      if (last) {                                        // 1.6초 뒤: 제목을 걷고 손글씨 새해 인사(줄마다 차례로)
+      if (false) {                                        // (끝 인사 없음) 1.6초 뒤: 제목을 걷고 손글씨 새해 인사(줄마다 차례로)
         const e = prog(lt, 1.7, 0.3, ease.snap);
         if (e > 0) { css(this.k, { opacity: 1 - e }); css(this.t, { opacity: 1 - e }); css(this.m, { opacity: 1 - e }); }
         this.c.fillStyle = `rgba(0,0,0,${0.48 * e})`; this.c.fillRect(0, 0, 1080, 1920);
