@@ -1,10 +1,11 @@
 /* NO.44 새해 특집 — RM x SFMOMA에서 고른 6점, 로봇과 예술의 공통점·차이점 한 줄씩 (다크) */
 const { ease, prog, clamp, lerp, css, h } = REEL;
-const DUR = 18.6;   // 맨 앞 손글씨 인사 3.8초 + 작품 6점
+const DUR = 18.8;   // 맨 앞 손글씨 인사 3.8초 + 작품 6점
 REEL.config({ duration: DUR, fps: 30, width: 1080, height: 1920, audio: null });
 const BG = '#0A0A0A', OR = '#F5A243', Y = '#FFE76A', M = 88;
-const MSG_END_T = 3.8;   // 0~3.8초: Soojin 손글씨 새해 인사(서문)
-const B = [3.8, 7.0, 9.0, 11.0, 13.0, 15.0, DUR];
+const TITLE_T = 2.2;     // 0~2.2초: 제목(도라에몽 위, 크게)
+const MSG_END_T = 5.8;   // 2.2~5.8초: Soojin 새해 인사(두 번째 장)
+const B = [5.8, 7.8, 9.8, 11.8, 13.8, 15.8, DUR];
 const HAND = 'GowunBatang';   // 1/1 사용자 선택(나눔펜은 잘 안 읽힘)
 // 손글씨·편지 글꼴: [굵기, 서문 크기, 끝 인사 크기, 자간]
 const HF = { NanumPen: [400, 112, 104, '0'], Gaegu: [700, 80, 80, '-0.01em'], GowunBatang: [700, 62, 64, '-0.03em'], Pretendard: [720, 66, 66, '-0.035em'] }[HAND];
@@ -44,17 +45,28 @@ const WORKS = [   // k = 작가 · 제목 · 연도(라벨·SFMOMA 기준), m = 
   { img: 'p5', a: [780, 1060, 740], b: [930, 1068, 725], k: '김종학 · 〈설경〉 2015', m: 'RM이 겨울마다 침실에 거는 그림', t: `오리는 연습 없이<br>얼음물을 ${YS('건넌다')}` },
   { img: 'p6', a: [900, 1050, 606], b: [1200, 1070, 606], k: '강요배 · 〈Spring Sleep〉 2017', m: '봄볕 아래 잠든 고양이 · RM 소장', t: `로봇은 쉬지 않아도<br>우리는 ${YS('푹')} 쉬자` },
 ];
-/* 서문(0~3.8초): 손상기 거실 그림을 어둡게 깔고, Soojin이 쓴 새해 인사를 크게 손글씨로. 첫 프레임부터 첫 줄이 보인다 */
-REEL.scene({ id: 'msg', start: 0, end: MSG_END_T,
+/* 제목(0~2.2초): 가장 눈에 띄는 도라에몽 얼굴 위에 크고 깔끔하게 (사용자 1/1) */
+REEL.scene({ id: 'title', start: 0, end: TITLE_T,
   setup(el) {
-    this.im = REEL.img('../assets/photos/p4.jpg'); this.c = plate(el);
+    this.im = REEL.img('../assets/photos/p2.jpg'); this.c = plate(el);
+    this.t = h('div', 'a', el); css(this.t, { left: M + 'px', right: M + 'px', top: '250px', fontSize: '96px', fontWeight: 880, lineHeight: 1.14, letterSpacing: '-0.05em', textShadow: '0 2px 28px rgba(0,0,0,.45)' });
+    this.t.innerHTML = `BTS RM이 고른<br>SF MoMA 그림 앞에서<br><span style="color:${Y}">로봇 생각</span>`;
+    chrome(el, '');
+  },
+  render(lt) { cam(this.c, this.im, [1165, 1082, 418], [1165, 1090, 380], ease.inOutQuad(clamp(lt / TITLE_T, 0, 1))); } });
+
+/* 서문(0~3.8초): 손상기 거실 그림을 어둡게 깔고, Soojin이 쓴 새해 인사를 크게 손글씨로. 첫 프레임부터 첫 줄이 보인다 */
+REEL.scene({ id: 'msg', start: TITLE_T - 0.3, end: MSG_END_T,
+  setup(el) {
+    this.root = el; this.im = REEL.img('../assets/photos/p4.jpg'); this.c = plate(el);
     const box = h('div', 'a', el); css(box, { left: M + 'px', right: M + 'px', top: '300px', textShadow: '0 2px 26px rgba(0,0,0,.65)' });
     this.k = h('div', '', box); css(this.k, { fontSize: '38px', fontWeight: 780, color: Y, marginBottom: '34px' }); this.k.textContent = 'Happy New Year 2027 🍊';
     this.L = MSG.map(t => { const d = h('div', '', box); css(d, { fontFamily: HAND, fontWeight: HF[0], fontSize: HF[1] + 'px', letterSpacing: HF[3], lineHeight: 1.32, minHeight: '40px' }); d.textContent = t; return d; });
     const top = h('div', 'a', el); css(top, { left: M + 'px', right: M + 'px', top: '120px' }); top.innerHTML = `<span class="k">NOT A ROBOT —— NO. 44 · <b style="color:${OR}">NEW YEAR</b></span>`;
   },
   render(lt) {
-    cam(this.c, this.im, [820, 1235, 900], [820, 1235, 840], ease.inOutQuad(clamp(lt / MSG_END_T, 0, 1)));
+    this.root.style.opacity = clamp(lt / 0.3, 0, 1); lt -= 0.3;
+    cam(this.c, this.im, [820, 1235, 900], [820, 1235, 840], ease.inOutQuad(clamp(lt / (MSG_END_T - TITLE_T), 0, 1)));
     this.c.fillStyle = 'rgba(0,0,0,.58)'; this.c.fillRect(0, 0, 1080, 1920);
     this.L.forEach(d => css(d, { opacity: 1 }));   // 첫 프레임부터 전부 보인다(사용자 "서문에 바로 보여줘")
   } });
@@ -65,7 +77,7 @@ WORKS.forEach((w, i) => {
   REEL.scene({ id: 's' + (i + 1), start: t0 - XF, end: last ? DUR : t1,
     setup(el) {
       this.el = el; this.im = REEL.img(`../assets/photos/${w.img}.jpg`); this.c = plate(el);
-      if (i === 0) { this.hk = h('div', 'kk', el); this.hk.textContent = 'RM x SFMOMA에서 고른 6점';
+      if (false) { this.hk = h('div', 'kk', el); this.hk.textContent = 'RM x SFMOMA에서 고른 6점';
         this.ht = h('div', 'tt', el); this.ht.innerHTML = `그림 앞에서<br>${YS('로봇')} 생각`; css(this.ht, { fontSize: '104px' }); }
       this.k = h('div', 'kk', el); this.k.textContent = w.k;
       this.t = h('div', 'tt', el); this.t.innerHTML = w.t;
@@ -82,7 +94,7 @@ WORKS.forEach((w, i) => {
       const a = [w.a[0], w.a[1], w.a[2] / punch];
       cam(this.c, this.im, a, w.b, p);
       let tIn = 0.0;
-      if (i === 0) {                                     // 첫 1.5초는 새해 인사, 그다음 작품 한 줄
+      if (false) {                                     // (예전 첫 장면 제목, 지금은 title 장면으로 분리)는 새해 인사, 그다음 작품 한 줄
         const o = prog(lt, 1.3, 0.2, ease.linear);
         css(this.hk, { opacity: 1 - o }); css(this.ht, { opacity: 1 - o, transform: `translateY(${-40 * o}px)` }); pop(this.ht, lt, 0.7);
         tIn = 1.45;
