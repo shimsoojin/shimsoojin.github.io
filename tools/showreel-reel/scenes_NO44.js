@@ -57,6 +57,35 @@ const WORKS = [   // k = 작가 · 제목 · 연도(라벨·SFMOMA 기준), m = 
   { img: 'p5', r: [0, 0, 1512, 2016], k: '김종학 · 〈설경〉 2015', m: 'RM이 겨울마다 침실에 거는 그림', t: `오리는 연습 없이<br>얼음물을 ${YS('건넌다')}` },
   { img: 'p6', r: [0, 300, 1932, 1600], k: '강요배 · 〈Spring Sleep〉 2017', m: '봄볕 아래 잠든 고양이 · RM 소장', t: `로봇은 쉬지 않아도<br>우리는 ${YS('푹')} 쉬자` },
 ];
+/* 사용자 요청(1/1): "삿포로 눈언덕에 눈이 흩날리는 듯한 거에 발자국 찍으면서 가는 두 사람" — 실제 영상이 없어 캔버스로 그린다(시간 t의 순수 함수) */
+function snowWalk(cv, t) {
+  const g = cv.getContext('2d'), W = 540, H = 960;
+  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#24324C'); gr.addColorStop(0.55, '#5E7192'); gr.addColorStop(1, '#8C9BB6');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(200,212,232,.35)'; g.beginPath(); g.moveTo(0, 690); g.quadraticCurveTo(160, 640, 330, 675); g.quadraticCurveTo(450, 700, 540, 660); g.lineTo(540, 960); g.lineTo(0, 960); g.fill();
+  const hillY = x => 780 - 60 * Math.sin((x / W) * Math.PI * 0.9 + 0.35);
+  gr = g.createLinearGradient(0, 700, 0, H); gr.addColorStop(0, '#DCE4F0'); gr.addColorStop(1, '#A9B6CC');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(0, hillY(0)); for (let x = 0; x <= W; x += 10) g.lineTo(x, hillY(x)); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  const x0 = 90, v = 38, head = x0 + v * t;                          // 두 사람은 왼쪽에서 오른쪽으로 천천히
+  g.fillStyle = 'rgba(70,86,116,.55)';
+  for (let k = 0; x0 + k * 9 < head - 14; k++) for (const [dx, dy] of [[0, 6], [-16, 12]]) {
+    const fx = x0 + k * 9 + dx, fy = hillY(fx) + dy + (k % 2 ? 3 : -1);
+    g.beginPath(); g.ellipse(fx, fy, 3.2, 1.6, 0, 0, Math.PI * 2); g.fill();
+  }
+  for (const [dx, hgt] of [[0, 40], [-16, 35]]) {
+    const px = head + dx, py = hillY(px) + 4, bob = Math.abs(Math.sin(t * 6 + dx)) * 2;
+    g.fillStyle = '#1E2433';
+    g.beginPath(); g.roundRect(px - 6, py - hgt - bob, 12, hgt * 0.72, 5); g.fill();
+    g.beginPath(); g.arc(px, py - hgt - 6 - bob, 6, 0, Math.PI * 2); g.fill();
+  }
+  for (let i = 0; i < 260; i++) {                                   // 흩날리는 눈
+    const r1 = Math.sin(i * 12.9898) * 43758.5453, r2 = Math.sin(i * 78.233) * 12543.123, fr = v => v - Math.floor(v);
+    const sp = 40 + fr(r1 * 3) * 70, sz = 1.2 + fr(r2) * 2.8;
+    const y = (fr(r2 * 7) * (H + 40) + sp * t) % (H + 40) - 20, x = (fr(r1) * W + Math.sin(t * 1.3 + i) * 14 + t * 18) % W;
+    g.fillStyle = `rgba(255,255,255,${0.5 + fr(r1 * 5) * 0.45})`; g.beginPath(); g.arc(x, y, sz, 0, Math.PI * 2); g.fill();
+  }
+}
+
 /* 제목(0~2.2초): 가장 눈에 띄는 도라에몽 얼굴 위에 크고 깔끔하게 (사용자 1/1) */
 REEL.scene({ id: 'title', start: 0, end: TITLE_T,
   setup(el) {
@@ -70,7 +99,7 @@ REEL.scene({ id: 'title', start: 0, end: TITLE_T,
 /* 서문(0~3.8초): 손상기 거실 그림을 어둡게 깔고, Soojin이 쓴 새해 인사를 크게 손글씨로. 첫 프레임부터 첫 줄이 보인다 */
 REEL.scene({ id: 'msg', start: TITLE_T - 0.3, end: MSG_END_T,
   setup(el) {
-    this.root = el; this.im = REEL.img('../assets/photos/p4.jpg'); this.c = plate(el);
+    this.root = el; this.c = plate(el); this.off = document.createElement('canvas'); this.off.width = 540; this.off.height = 960;
     const box = h('div', 'a', el); css(box, { left: '110px', right: '110px', top: '0', bottom: '0', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', color: '#F3EEE4' });   // 그림 없이 조용한 바탕 위 편지(사용자 "그림이랑 글이 섞여서 잘 안 읽혀")
     this.k = h('div', '', box); css(this.k, { fontSize: '30px', fontWeight: 650, color: '#D9B36A', letterSpacing: '0.14em', marginBottom: '64px' }); this.k.textContent = 'Happy New Year 2027 🍊';
     this.L = MSG.map(t => { const d = h('div', '', box); css(d, { fontFamily: HAND, fontWeight: HF[0], fontSize: '60px', letterSpacing: HF[3], lineHeight: 1.62, minHeight: '48px' }); d.textContent = t; return d; });
@@ -81,8 +110,9 @@ REEL.scene({ id: 'msg', start: TITLE_T - 0.3, end: MSG_END_T,
   },
   render(lt) {
     this.root.style.opacity = clamp(lt / 0.3, 0, 1); lt -= 0.3;
-    const c = this.c, gr = c.createRadialGradient(540, 900, 80, 540, 960, 1150);   // 깊은 밤색 단색 + 아주 옅은 빛
-    gr.addColorStop(0, '#2A2420'); gr.addColorStop(1, '#0E0C0B'); c.fillStyle = gr; c.fillRect(0, 0, 1080, 1920);
+    snowWalk(this.off, Math.max(lt, 0));                 // 눈 언덕을 발자국 찍으며 걷는 두 사람(코드로 그린 장면, 블러로 깔기)
+    const c = this.c; c.filter = 'blur(6px)'; c.drawImage(this.off, -20, -36, 1120, 1992); c.filter = 'none';
+    c.fillStyle = 'rgba(12,16,26,.42)'; c.fillRect(0, 0, 1080, 1920);
     this.L.forEach(d => css(d, { opacity: 1 }));
     const g = prog(lt, 0.5, 0.45, ease.outBack || ease.outCubic); css(this.sig, { opacity: g, transform: `translateY(${(1 - g) * 18}px)` });   // 첫 프레임부터 전부 보인다(사용자 "서문에 바로 보여줘")
   } });
