@@ -9,8 +9,8 @@ const B = [5.8, 7.8, 9.8, 11.8, 13.8, 15.8, DUR];
 const HAND = 'GowunBatang';   // 1/1 사용자 선택(나눔펜은 잘 안 읽힘)
 // 손글씨·편지 글꼴: [굵기, 서문 크기, 끝 인사 크기, 자간]
 const HF = { NanumPen: [400, 112, 104, '0'], Gaegu: [700, 80, 80, '-0.01em'], GowunBatang: [700, 62, 64, '-0.03em'], Pretendard: [720, 66, 66, '-0.035em'] }[HAND];
-const MSG_END = ['새해 복 많이 받으세요.', '월요일 화이팅이에요! 🍊'];   // 손글씨 글꼴(Gaegu 700 / NanumPen 400)
-const MSG = ['올해도 사람만 할 수 있는 거', '더 많이 발견하고,', '여러 자국을 남길 수 있길요.', '', '새해 복 많이 받으세요.', '월요일 화이팅이에요!'];   // Soojin이 쓴 글 그대로
+const MSG_END = ['새해 복 많이 받으세요. 🍊'];   // 손글씨 글꼴(Gaegu 700 / NanumPen 400)
+const MSG = ['올해도 사람만 할 수 있는 거', '더 많이 발견하고,', '여러 자국을 남길 수 있길요.', '', '새해 복 많이 받으세요.'];   // Soojin이 쓴 글 그대로
 const st = document.createElement('style');
 st.textContent = `#stage{background:${BG};color:#fff;font-family:Pretendard,sans-serif;letter-spacing:-0.02em} #stage *{box-sizing:border-box}
 .k{font-weight:700;color:rgba(255,255,255,.9);font-size:26px;letter-spacing:.1em;text-shadow:0 1px 8px rgba(0,0,0,.4)}
@@ -37,13 +37,24 @@ function cam(c, img, a, b, p) {
   const cx = lerp(a[0], b[0], p), cy = lerp(a[1], b[1], p), w = lerp(a[2], b[2], p), hh = w * 16 / 9;
   c.drawImage(img, cx - w / 2, cy - hh / 2, w, hh, 0, 0, 1080, 1920);
 }
-const WORKS = [   // k = 작가 · 제목 · 연도(라벨·SFMOMA 기준), m = 작품 한 줄, t = 로봇과 예술 한 줄
-  { img: 'p4', a: [820, 1235, 840], b: [1300, 1235, 840], k: '손상기 · 〈공작도시 - 아이러니〉 1987', m: '잘 꾸민 거실에 걸린 작가 자신의 그림, 도시의 아이러니', t: `집에 들어올 로봇도<br>이 거실에 ${YS('어울려야')}` },
-  { img: 'p2', a: [520, 1082, 418], b: [1165, 1082, 418], k: '도라에몽 애니메이션 셀', m: '노을 지는 귀갓길, 노비타와 도라에몽', t: `제일 사랑받는 로봇은<br>일꾼 말고 ${YS('친구')}` },
-  { img: 'p1', a: [756, 1008, 1134], b: [930, 1200, 800], k: '작자 미상 · 포켓몬 애니메이션 셀', m: 'TV 애니메이션을 만들던 손그림 한 장', t: `한 장씩 모이면<br>${YS('움직임')}이 된다` },
-  { img: 'p3', a: [680, 1000, 980], b: [760, 975, 950], k: '두껍게 쌓은 물감 풍경', m: '물감을 쌓아 올려, 손의 흔적이 그대로 남았다', t: `로봇은 흔적 없이 반복<br>그림은 ${YS('손자국')}을 남긴다` },
-  { img: 'p5', a: [780, 1060, 740], b: [930, 1068, 725], k: '김종학 · 〈설경〉 2015', m: 'RM이 겨울마다 침실에 거는 그림', t: `오리는 연습 없이<br>얼음물을 ${YS('건넌다')}` },
-  { img: 'p6', a: [900, 1050, 606], b: [1200, 1070, 606], k: '강요배 · 〈Spring Sleep〉 2017', m: '봄볕 아래 잠든 고양이 · RM 소장', t: `로봇은 쉬지 않아도<br>우리는 ${YS('푹')} 쉬자` },
+/* 그림을 그림답게(1/1 사용자 "너무 클로즈업하니까 그림 같지가 않아"): 벽·액자 여백이 보이게 폭에 맞춰 놓고, 뒤는 같은 사진을 흐리고 어둡게 */
+function framed(c, img, r, p) {
+  const cs = Math.max(1080 / img.width, 1920 / img.height);
+  c.filter = 'blur(40px) brightness(.45) saturate(1.1)';
+  c.drawImage(img, (1080 - img.width * cs) / 2, (1920 - img.height * cs) / 2, img.width * cs, img.height * cs); c.filter = 'none';
+  let sc = 1080 / r[2]; if (r[3] * sc > 1440) sc = 1440 / r[3];
+  sc *= lerp(1.0, 1.04, p);
+  const dw = r[2] * sc, dh = r[3] * sc, dx = 540 - dw / 2, dy = 1010 - dh / 2;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 50; c.shadowOffsetY = 12;
+  c.drawImage(img, r[0], r[1], r[2], r[3], dx, dy, dw, dh); c.restore();
+}
+const WORKS = [   // k = 작가 · 제목 · 연도(라벨·SFMOMA 기준), m = 작품 한 줄, t = 로봇과 예술 한 줄, r = 원본 사진에서 보여줄 영역(여백 포함)
+  { img: 'p4', r: [0, 250, 1932, 2050], k: '손상기 · 〈공작도시 - 아이러니〉 1987', m: '잘 꾸민 거실에 걸린 작가 자신의 그림, 도시의 아이러니', t: `집에 들어올 로봇도<br>이 거실에 ${YS('어울려야')}` },
+  { img: 'p2', r: [0, 0, 1512, 2016], k: '도라에몽 애니메이션 셀', m: '노을 지는 귀갓길, 노비타와 도라에몽', t: `제일 사랑받는 로봇은<br>일꾼 말고 ${YS('친구')}` },
+  { img: 'p1', r: [0, 0, 1512, 2016], k: '작자 미상 · 포켓몬 애니메이션 셀', m: 'TV 애니메이션을 만들던 손그림 한 장', t: `한 장씩 모이면<br>${YS('움직임')}이 된다` },
+  { img: 'p9', r: [0, 0, 1932, 2576], k: '백남준 · 〈TV 부처〉 · SFMOMA 소장', m: '불상이 카메라에 찍힌 자기 모습을 TV로 바라본다', t: `화면 속 나를 보는 부처<br>로봇의 눈도 ${YS('카메라')}다` },
+  { img: 'p5', r: [0, 0, 1512, 2016], k: '김종학 · 〈설경〉 2015', m: 'RM이 겨울마다 침실에 거는 그림', t: `오리는 연습 없이<br>얼음물을 ${YS('건넌다')}` },
+  { img: 'p6', r: [0, 300, 1932, 1600], k: '강요배 · 〈Spring Sleep〉 2017', m: '봄볕 아래 잠든 고양이 · RM 소장', t: `로봇은 쉬지 않아도<br>우리는 ${YS('푹')} 쉬자` },
 ];
 /* 제목(0~2.2초): 가장 눈에 띄는 도라에몽 얼굴 위에 크고 깔끔하게 (사용자 1/1) */
 REEL.scene({ id: 'title', start: 0, end: TITLE_T,
@@ -53,7 +64,7 @@ REEL.scene({ id: 'title', start: 0, end: TITLE_T,
     this.t.innerHTML = `BTS RM이 고른<br>SF MoMA 그림 앞에서<br><span style="color:${Y}">로봇 생각</span>`;
     chrome(el, '');
   },
-  render(lt) { cam(this.c, this.im, [1165, 1082, 418], [1165, 1090, 380], ease.inOutQuad(clamp(lt / TITLE_T, 0, 1))); } });
+  render(lt) { framed(this.c, this.im, [0, 0, 1512, 2016], clamp(lt / TITLE_T, 0, 1) * 0.5); } });
 
 /* 서문(0~3.8초): 손상기 거실 그림을 어둡게 깔고, Soojin이 쓴 새해 인사를 크게 손글씨로. 첫 프레임부터 첫 줄이 보인다 */
 REEL.scene({ id: 'msg', start: TITLE_T - 0.3, end: MSG_END_T,
@@ -66,7 +77,7 @@ REEL.scene({ id: 'msg', start: TITLE_T - 0.3, end: MSG_END_T,
   },
   render(lt) {
     this.root.style.opacity = clamp(lt / 0.3, 0, 1); lt -= 0.3;
-    cam(this.c, this.im, [820, 1235, 900], [820, 1235, 840], ease.inOutQuad(clamp(lt / (MSG_END_T - TITLE_T), 0, 1)));
+    framed(this.c, this.im, [0, 250, 1932, 2050], clamp(lt / (MSG_END_T - TITLE_T), 0, 1));
     this.c.fillStyle = 'rgba(0,0,0,.58)'; this.c.fillRect(0, 0, 1080, 1920);
     this.L.forEach(d => css(d, { opacity: 1 }));   // 첫 프레임부터 전부 보인다(사용자 "서문에 바로 보여줘")
   } });
@@ -91,8 +102,7 @@ WORKS.forEach((w, i) => {
       css(this.el, { opacity: clamp(lt / XF, 0, 1) }); lt -= XF;
       const p = ease.inOutQuad(clamp(lt / L, 0, 1));
       const punch = 1;
-      const a = [w.a[0], w.a[1], w.a[2] / punch];
-      cam(this.c, this.im, a, w.b, p);
+      framed(this.c, this.im, w.r, p);
       let tIn = 0.0;
       if (false) {                                     // (예전 첫 장면 제목, 지금은 title 장면으로 분리)는 새해 인사, 그다음 작품 한 줄
         const o = prog(lt, 1.3, 0.2, ease.linear);
