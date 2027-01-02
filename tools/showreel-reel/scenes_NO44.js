@@ -45,7 +45,7 @@ WORKS.forEach((w, i) => {
     setup(el) {
       this.el = el; this.im = REEL.img(`../assets/photos/${w.img}.jpg`); this.c = plate(el);
       if (i === 0) { this.hk = h('div', 'kk', el); this.hk.textContent = 'Happy New Year 2027 · RM x SFMOMA에서 고른 6점';
-        this.ht = h('div', 'tt', el); this.ht.innerHTML = `RM이 모은 그림 앞에서<br>로봇과 예술의 ${YS('차이')}`; css(this.ht, { fontSize: '78px' }); }
+        this.ht = h('div', 'tt', el); this.ht.innerHTML = `그림 앞에서<br>${YS('로봇')} 생각`; css(this.ht, { fontSize: '104px' }); }
       this.k = h('div', 'kk', el); this.k.textContent = w.k;
       this.t = h('div', 'tt', el); this.t.innerHTML = w.t;
       this.m = h('div', 'mm', el); this.m.textContent = w.m;
